@@ -1,0 +1,60 @@
+﻿<UserControl x:Class="quanlisan.Views.ViewPitchView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:local="clr-namespace:quanlisan.Views"
+             mc:Ignorable="d" 
+             d:DesignHeight="600" d:DesignWidth="800"
+             Background="#F5F6FA">
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0" Margin="0,0,0,20">
+            <TextBlock Text="MÀN HÌNH QUẢN LÝ TRẠNG THÁI SÂN THỰC TẾ" FontSize="22" FontWeight="Bold" Foreground="#2C3E50"/>
+            <TextBlock Text="* Hướng dẫn: Nhấp đúp chuột vào ô SÂN TRỐNG để tiến hành nhập thông tin đặt ca cho khách." FontSize="13" Foreground="#7F8C8D" Margin="0,5,0,10"/>
+
+            <StackPanel Orientation="Horizontal" Margin="0,5,0,0">
+                <Border Width="20" Height="20" Background="#2ECC71" CornerRadius="4"/>
+                <TextBlock Text="Sân Trống (Available)" VerticalAlignment="Center" Margin="8,0,20,0" FontWeight="SemiBold" Foreground="#2C3E50"/>
+
+                <Border Width="20" Height="20" Background="#E74C3C" CornerRadius="4"/>
+                <TextBlock Text="Đang Đá / Đã Có Lịch (Busy)" VerticalAlignment="Center" Margin="8,0,0,0" FontWeight="SemiBold" Foreground="#2C3E50"/>
+            </StackPanel>
+        </StackPanel>
+
+        <ListBox Grid.Row="1" x:Name="lstPitches" Background="Transparent" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+            <ListBox.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <WrapPanel Orientation="Horizontal" ItemWidth="190" ItemHeight="190"/>
+                </ItemsPanelTemplate>
+            </ListBox.ItemsPanel>
+            <ListBox.ItemTemplate>
+                <DataTemplate>
+                    <Border Margin="10" CornerRadius="8" Background="White" BorderThickness="2" BorderBrush="{Binding MauSacTrangThai}" 
+                            MouseDown="Border_MouseDown" Cursor="Hand">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="*"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+
+                            <StackPanel Grid.Row="0" VerticalAlignment="Center" HorizontalAlignment="Center">
+                                <TextBlock Text="{Binding TenSan}" FontSize="18" FontWeight="Bold" HorizontalAlignment="Center" Foreground="#2C3E50"/>
+                                <TextBlock Text="{Binding LoaiSan}" FontSize="13" HorizontalAlignment="Center" Foreground="#7F8C8D" Margin="0,5,0,0"/>
+                                <TextBlock Text="{Binding GiaThueTheoGio, StringFormat='{}{0:N0} đ/h'}" FontSize="14" FontWeight="SemiBold" HorizontalAlignment="Center" Foreground="#2980B9" Margin="0,5,0,0"/>
+                            </StackPanel>
+
+                            <Border Grid.Row="1" Background="{Binding MauSacTrangThai}" CornerRadius="0,0,6,6" Padding="8">
+                                <TextBlock Text="{Binding TrangThai}" Foreground="White" FontWeight="Bold" HorizontalAlignment="Center" FontSize="12"/>
+                            </Border>
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+    </Grid>
+</UserControl>

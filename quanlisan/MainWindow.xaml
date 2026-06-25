@@ -1,0 +1,55 @@
+﻿<Window x:Class="quanlisan.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:quanlisan"
+        xmlns:views="clr-namespace:quanlisan.Views"
+        mc:Ignorable="d"
+        Title="HỆ THỐNG QUẢN LÝ SÂN BÓNG - DÀNH CHO CHỦ SÂN" Height="650" Width="1050"
+        WindowStartupLocation="CenterScreen" Background="#F5F6FA">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="230"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <Border Grid.Column="0" Background="#2C3E50" Padding="15">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <StackPanel Grid.Row="0" Margin="0,10,0,30">
+                    <TextBlock Text="PITCH MANAGEMENT" Foreground="#2ECC71" FontSize="18" FontWeight="Bold" HorizontalAlignment="Center"/>
+                    <TextBlock Text="Hệ Thống Chủ Sân v1.0" Foreground="#BDC3C7" FontSize="12" HorizontalAlignment="Center" Margin="0,5,0,0"/>
+                    <Separator Background="#34495E" Margin="0,15,0,0"/>
+                </StackPanel>
+
+                <StackPanel Grid.Row="1" VerticalAlignment="Top">
+                    <Button x:Name="btnSanBong" Background="#34495E" Foreground="White" BorderThickness="0" Padding="12" Margin="0,0,0,10" HorizontalContentAlignment="Left" Cursor="Hand" Click="btnSanBong_Click">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="⚽" FontSize="16" Margin="0,0,10,0"/>
+                            <TextBlock Text="Trạng Thế Sân Thực Tế" FontSize="14" FontWeight="SemiBold"/>
+                        </StackPanel>
+                    </Button>
+
+                    <Button x:Name="btnDoanhThu" Background="Transparent" Foreground="#ECF0F1" BorderThickness="0" Padding="12" Margin="0,0,0,10" HorizontalContentAlignment="Left" Cursor="Hand" Click="MenuChuaPhatTrien_Click">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="📊" FontSize="16" Margin="0,0,10,0"/>
+                            <TextBlock Text="Báo Cáo Doanh Thu" FontSize="14"/>
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+
+                <TextBlock Grid.Row="2" Text="© 2026 Phenikaa University" Foreground="#7F8C8D" FontSize="11" HorizontalAlignment="Center" Margin="0,0,0,10"/>
+            </Grid>
+        </Border>
+
+        <Border Grid.Column="1" Background="#F5F6FA">
+            <ContentControl x:Name="MainContentArea"/>
+        </Border>
+    </Grid>
+</Window>

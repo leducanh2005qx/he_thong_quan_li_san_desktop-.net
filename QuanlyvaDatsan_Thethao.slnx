@@ -1,3 +1,4 @@
 <Solution>
-  <Project Path="QuanlyvaDatsan_Thethao/QuanlyvaDatsan_Thethao.csproj" Id="e37de14e-2b6d-4763-a859-95c230c43724" />
+  <Project Path="HeThongQuanLyDatSan.Data/HeThongQuanLyDatSan.Data.csproj" Id="54a55e92-92a5-41e2-8bab-b529f7d5bc20" />
+  <Project Path="quanlisan/quanlisan.csproj" Id="b02a7862-42e5-4f53-a222-6b70503e0094" />
 </Solution>
