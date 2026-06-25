@@ -1,61 +1,89 @@
 ﻿<UserControl x:Class="quanlisan.Views.ViewCategoryView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
-             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
-             mc:Ignorable="d" 
-             d:DesignHeight="600" d:DesignWidth="800" Background="White">
+             Background="White">
     <Grid Margin="20">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
-        <StackPanel Grid.Row="0" Margin="0,0,0,20">
-            <TextBlock Text="THIẾT LẬP THAM SỐ DANH MỤC KHU PHỨC HỢP" FontSize="20" FontWeight="Bold" Foreground="#2C3E50"/>
-            <TextBlock Text="Nơi dành cho chủ sân chủ động thêm bớt bộ môn, phân loại kích thước sân và quản lý số lượng sân" FontSize="13" Foreground="#7F8C8D"/>
-            <Separator Margin="0,10,0,0"/>
+        <StackPanel Grid.Row="0" Margin="0,0,0,15">
+            <TextBlock Text="TRUNG TÂM THIẾT LẬP DANH MỤC HỆ THỐNG" FontSize="20" FontWeight="Bold" Foreground="#2C3E50"/>
+            <TextBlock Text="Quản lý toàn diện Bộ môn, Thiết lập bảng giá và Danh sách sân" FontSize="13" Foreground="#7F8C8D"/>
         </StackPanel>
 
-        <Grid Grid.Row="1">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="1.2*"/>
-                <ColumnDefinition Width="2*"/>
-            </Grid.ColumnDefinitions>
+        <TabControl Grid.Row="1" Background="#F8F9FA">
+            <TabItem Header="1. Thiết Lập Bộ Môn &amp; Bảng Giá" Padding="15,8" FontWeight="SemiBold">
+                <Grid Margin="15">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
 
-            <Border Grid.Column="0" Background="#F8F9FA" Padding="15" CornerRadius="5" Margin="0,0,15,0">
-                <StackPanel>
-                    <TextBlock Text="THÊM SÂN BÓNG MỚI" FontWeight="Bold" FontSize="14" Foreground="#2C3E50" Margin="0,0,0,15"/>
+                    <Border Grid.Column="0" Background="White" Padding="15" Margin="0,0,10,0" BorderBrush="#EAEAEA" BorderThickness="1" CornerRadius="5">
+                        <StackPanel>
+                            <TextBlock Text="➕ THÊM BỘ MÔN MỚI" FontWeight="Bold" Foreground="#27AE60" Margin="0,0,0,15"/>
+                            <TextBlock Text="Tên môn thể thao (VD: Tennis):" Margin="0,0,0,5"/>
+                            <TextBox x:Name="txtTenMonMoi" Padding="8" Margin="0,0,0,15"/>
+                            <Button x:Name="btnSaveMon" Content="Lưu Bộ Môn" Background="#2ECC71" Foreground="White" Padding="10" BorderThickness="0" Click="btnSaveMon_Click"/>
+                        </StackPanel>
+                    </Border>
 
-                    <TextBlock Text="Mã Sân định danh (Duy nhất):" Margin="0,0,0,5" FontWeight="SemiBold"/>
-                    <TextBox x:Name="txtMaSanMoi" Padding="6" Margin="0,0,0,12"/>
+                    <Border Grid.Column="1" Background="White" Padding="15" Margin="10,0,0,0" BorderBrush="#EAEAEA" BorderThickness="1" CornerRadius="5">
+                        <StackPanel>
+                            <TextBlock Text="💰 THIẾT LẬP LOẠI SÂN &amp; GIÁ THUÊ" FontWeight="Bold" Foreground="#E67E22" Margin="0,0,0,15"/>
+                            <TextBlock Text="Thuộc bộ môn:" Margin="0,0,0,5"/>
+                            <ComboBox x:Name="cboChonMon" Padding="6" Margin="0,0,0,10" DisplayMemberPath="TenBoMon" SelectedValuePath="Id"/>
 
-                    <TextBlock Text="Tên gọi hiển thị (VD: Sân Cầu Lông C):" Margin="0,0,0,5" FontWeight="SemiBold"/>
-                    <TextBox x:Name="txtTenSanMoi" Padding="6" Margin="0,0,0,12"/>
+                            <TextBlock Text="Tên phân loại (VD: Sân 7, Sân Đôi):" Margin="0,0,0,5"/>
+                            <TextBox x:Name="txtTenLoaiMoi" Padding="8" Margin="0,0,0,10"/>
 
-                    <TextBlock Text="Chọn phân loại danh mục:" Margin="0,0,0,5" FontWeight="SemiBold"/>
-                    <ComboBox x:Name="cboLoaiSanMoi" Padding="6" Margin="0,0,0,20" DisplayMemberPath="TenLoaiSan" SelectedValuePath="Id"/>
+                            <TextBlock Text="Đơn giá / 1 Giờ (VNĐ):" Margin="0,0,0,5"/>
+                            <TextBox x:Name="txtGiaMoi" Padding="8" Margin="0,0,0,15"/>
 
-                    <Button x:Name="btnSavePitch" Content="Lưu Vào Hệ Thống" Background="#2ECC71" Foreground="White" FontWeight="Bold" Padding="10" BorderThickness="0" Cursor="Hand" Click="btnSavePitch_Click"/>
-                </StackPanel>
-            </Border>
+                            <Button x:Name="btnSaveLoaiSan" Content="Lưu Loại Sân &amp; Giá" Background="#E67E22" Foreground="White" Padding="10" BorderThickness="0" Click="btnSaveLoaiSan_Click"/>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </TabItem>
 
-            <Grid Grid.Column="1">
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="*"/>
-                    <RowDefinition Height="Auto"/>
-                </Grid.RowDefinitions>
-                <DataGrid Grid.Row="0" x:Name="dgPitches" AutoGenerateColumns="False" CanUserAddRows="False" SelectionMode="Single" Background="White" BorderBrush="#BDC3C7">
-                    <DataGrid.Columns>
-                        <DataGridTextColumn Header="Mã Sân" Binding="{Binding Id}" Width="80"/>
-                        <DataGridTextColumn Header="Tên Sân Hiển Thị" Binding="{Binding TenSan}" Width="150"/>
-                        <DataGridTextColumn Header="Thuộc Bộ Môn" Binding="{Binding TenBoMon}" Width="110"/>
-                        <DataGridTextColumn Header="Phân Loại Ca" Binding="{Binding TenLoaiSan}" Width="130"/>
-                        <DataGridTextColumn Header="Đơn Giá Thuê" Binding="{Binding GiaThueTheoGio, StringFormat={}{0:N0} đ/h}" Width="110"/>
-                    </DataGrid.Columns>
-                </DataGrid>
-                <Button Grid.Row="1" x:Name="btnDeletePitch" Content="Xóa Sân Đang Chọn" Background="#E74C3C" Foreground="White" Padding="8" Margin="0,10,0,0" HorizontalAlignment="Right" Width="150" BorderThickness="0" Click="btnDeletePitch_Click"/>
-            </Grid>
-        </Grid>
+            <TabItem Header="2. Thêm Sân &amp; Quản Lý Số Lượng" Padding="15,8" FontWeight="SemiBold">
+                <Grid Margin="15">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="1.2*"/>
+                        <ColumnDefinition Width="2*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0" Margin="0,0,15,0">
+                        <TextBlock Text="THÊM MÃ SÂN THỰC TẾ" FontWeight="Bold" Margin="0,0,0,15"/>
+                        <TextBlock Text="Mã định danh (VD: T01):" Margin="0,0,0,5"/>
+                        <TextBox x:Name="txtMaSanMoi" Padding="6" Margin="0,0,0,12"/>
+                        <TextBlock Text="Tên hiển thị:" Margin="0,0,0,5"/>
+                        <TextBox x:Name="txtTenSanMoi" Padding="6" Margin="0,0,0,12"/>
+                        <TextBlock Text="Áp dụng mức giá của loại:" Margin="0,0,0,5"/>
+                        <ComboBox x:Name="cboLoaiSanMoi" Padding="6" Margin="0,0,0,20" DisplayMemberPath="TenLoaiSan" SelectedValuePath="Id"/>
+                        <Button x:Name="btnSavePitch" Content="Thêm Sân Này" Background="#3498DB" Foreground="White" Padding="10" BorderThickness="0" Click="btnSavePitch_Click"/>
+                    </StackPanel>
+
+                    <Grid Grid.Column="1">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <DataGrid Grid.Row="0" x:Name="dgPitches" AutoGenerateColumns="False" IsReadOnly="True" Background="White">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Mã" Binding="{Binding Id}" Width="60"/>
+                                <DataGridTextColumn Header="Tên Sân" Binding="{Binding TenSan}" Width="150"/>
+                                <DataGridTextColumn Header="Môn" Binding="{Binding TenBoMon}" Width="100"/>
+                                <DataGridTextColumn Header="Phân Loại" Binding="{Binding TenLoaiSan}" Width="120"/>
+                                <DataGridTextColumn Header="Đơn Giá" Binding="{Binding GiaThueTheoGio, StringFormat={}{0:N0} đ}" Width="100"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                        <Button Grid.Row="1" x:Name="btnDeletePitch" Content="Xóa Sân Chọn" Background="#E74C3C" Foreground="White" Padding="8" Margin="0,10,0,0" HorizontalAlignment="Right" Width="120" BorderThickness="0" Click="btnDeletePitch_Click"/>
+                    </Grid>
+                </Grid>
+            </TabItem>
+        </TabControl>
     </Grid>
 </UserControl>

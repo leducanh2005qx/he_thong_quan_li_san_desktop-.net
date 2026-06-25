@@ -31,7 +31,14 @@
                         </StackPanel>
                     </Button>
 
-                    <Button x:Name="btnActiveMaint" Background="Transparent" Foreground="#ECF0F1" BorderThickness="0" Padding="12" Margin="0,0,0,10" HorizontalContentAlignment="Left" Cursor="Hand" Click="MenuChuaPhatTrien_Click">
+                    <Button x:Name="btnDanhMuc" Background="Transparent" Foreground="#ECF0F1" BorderThickness="0" Padding="12" Margin="0,0,0,10" HorizontalContentAlignment="Left" Cursor="Hand" Click="btnDanhMuc_Click">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="🛠️" FontSize="16" Margin="0,0,10,0"/>
+                            <TextBlock Text="Quản Lý Thêm/Sửa Sân" FontSize="14"/>
+                        </StackPanel>
+                    </Button>
+
+                    <Button x:Name="btnDoanhThu" Background="Transparent" Foreground="#ECF0F1" BorderThickness="0" Padding="12" Margin="0,0,0,10" HorizontalContentAlignment="Left" Cursor="Hand" Click="btnDoanhThu_Click">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="📊" FontSize="16" Margin="0,0,10,0"/>
                             <TextBlock Text="Báo Cáo Doanh Thu" FontSize="14"/>

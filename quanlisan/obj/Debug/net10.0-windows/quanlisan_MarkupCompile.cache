@@ -10,11 +10,11 @@ none
 false
 TRACE;DEBUG;NET;NET10_0;NETCOREAPP;WINDOWS;WINDOWS7_0;NET5_0_OR_GREATER;NET6_0_OR_GREATER;NET7_0_OR_GREATER;NET8_0_OR_GREATER;NET9_0_OR_GREATER;NET10_0_OR_GREATER;NETCOREAPP3_0_OR_GREATER;NETCOREAPP3_1_OR_GREATER;WINDOWS7_0_OR_GREATER
 F:\quanlisanbong.net\quanlisan\App.xaml
-4854084729
+5784114624
 
-9-1985570237
+11894522238
 208-1303382591
-MainWindow.xaml;Views\BookingWindow.xaml;Views\ViewCategoryView.xaml;Views\ViewPitchView.xaml;
+MainWindow.xaml;Views\BookingWindow.xaml;Views\ViewCategoryView.xaml;Views\ViewPitchView.xaml;Views\ViewReportView.xaml;
 
 False
 

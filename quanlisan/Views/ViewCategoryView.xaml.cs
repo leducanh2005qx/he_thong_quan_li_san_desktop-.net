@@ -9,29 +9,43 @@ namespace quanlisan.Views
 {
     public partial class ViewCategoryView : UserControl
     {
-        private readonly string _connectionString = "Server=LAPTOP-C9M44HON\\SQLEXPRESS;Database=HeThongQuanLyDatSanDb;Trusted_Connection=True;TrustServerCertificate=True;";
+        private readonly string _connectionString = "Server=LAPTOP-C9M44HON\\SQLEXPRESS;Database=HệThốngQuảnLýSânThểThao_TLDb;Trusted_Connection=True;TrustServerCertificate=True;";
 
         public ViewCategoryView()
         {
             InitializeComponent();
-            LoadDataCombobox();
+            LoadDataBoMon();
+            LoadDataLoaiSan();
             LoadGridPitches();
         }
 
-        private void LoadDataCombobox()
+        private void LoadDataBoMon()
         {
             List<object> list = new List<object>();
             using (SqlConnection conn = new SqlConnection(_connectionString))
             {
                 conn.Open();
-                string query = "SELECT Id, TenLoaiSan FROM PitchTypes";
-                using (SqlCommand cmd = new SqlCommand(query, conn))
+                using (SqlCommand cmd = new SqlCommand("SELECT Id, TenBoMon FROM Sports", conn))
                 using (SqlDataReader reader = cmd.ExecuteReader())
                 {
                     while (reader.Read())
-                    {
+                        list.Add(new { Id = Convert.ToInt32(reader["Id"]), TenBoMon = reader["TenBoMon"].ToString() });
+                }
+            }
+            cboChonMon.ItemsSource = list;
+        }
+
+        private void LoadDataLoaiSan()
+        {
+            List<object> list = new List<object>();
+            using (SqlConnection conn = new SqlConnection(_connectionString))
+            {
+                conn.Open();
+                using (SqlCommand cmd = new SqlCommand("SELECT Id, TenLoaiSan FROM PitchTypes", conn))
+                using (SqlDataReader reader = cmd.ExecuteReader())
+                {
+                    while (reader.Read())
                         list.Add(new { Id = Convert.ToInt32(reader["Id"]), TenLoaiSan = reader["TenLoaiSan"].ToString() });
-                    }
                 }
             }
             cboLoaiSanMoi.ItemsSource = list;
@@ -43,12 +57,8 @@ namespace quanlisan.Views
             using (SqlConnection conn = new SqlConnection(_connectionString))
             {
                 conn.Open();
-                string query = @"
-                    SELECT p.Id, p.TenSan, pt.TenLoaiSan, pt.GiaThueTheoGio, s.TenBoMon
-                    FROM Pitches p
-                    INNER JOIN PitchTypes pt ON p.PitchTypeId = pt.Id
-                    INNER JOIN Sports s ON pt.SportId = s.Id";
-
+                string query = @"SELECT p.Id, p.TenSan, pt.TenLoaiSan, pt.GiaThueTheoGio, s.TenBoMon
+                                 FROM Pitches p JOIN PitchTypes pt ON p.PitchTypeId = pt.Id JOIN Sports s ON pt.SportId = s.Id";
                 using (SqlCommand cmd = new SqlCommand(query, conn))
                 using (SqlDataReader reader = cmd.ExecuteReader())
                 {
@@ -56,10 +66,10 @@ namespace quanlisan.Views
                     {
                         list.Add(new SanBong
                         {
-                            Id = reader["Id"].ToString(),
-                            TenSan = reader["TenSan"].ToString(),
-                            TenBoMon = reader["TenBoMon"].ToString(),
-                            TenLoaiSan = reader["TenLoaiSan"].ToString(),
+                            Id = reader["Id"].ToString() ?? "",
+                            TenSan = reader["TenSan"].ToString() ?? "",
+                            TenBoMon = reader["TenBoMon"].ToString() ?? "",
+                            TenLoaiSan = reader["TenLoaiSan"].ToString() ?? "",
                             GiaThueTheoGio = Convert.ToDecimal(reader["GiaThueTheoGio"])
                         });
                     }
@@ -68,21 +78,55 @@ namespace quanlisan.Views
             dgPitches.ItemsSource = list;
         }
 
-        private void btnSavePitch_Click(object sender, RoutedEventArgs e)
+        private void btnSaveMon_Click(object sender, RoutedEventArgs e)
         {
-            if (string.IsNullOrWhiteSpace(txtMaSanMoi.Text) || string.IsNullOrWhiteSpace(txtTenSanMoi.Text) || cboLoaiSanMoi.SelectedValue == null)
+            if (string.IsNullOrWhiteSpace(txtTenMonMoi.Text)) return;
+            using (SqlConnection conn = new SqlConnection(_connectionString))
             {
-                MessageBox.Show("Vui lòng điền và chọn đầy đủ thông tin mẫu!", "Thông báo", MessageBoxButton.OK, MessageBoxImage.Warning);
+                conn.Open();
+                using (SqlCommand cmd = new SqlCommand("INSERT INTO Sports (TenBoMon) VALUES (@Ten)", conn))
+                {
+                    cmd.Parameters.AddWithValue("@Ten", txtTenMonMoi.Text.Trim());
+                    cmd.ExecuteNonQuery();
+                }
+            }
+            MessageBox.Show("Đã thêm Bộ môn mới!", "Thành công", MessageBoxButton.OK, MessageBoxImage.Information);
+            txtTenMonMoi.Clear();
+            LoadDataBoMon();
+        }
+
+        private void btnSaveLoaiSan_Click(object sender, RoutedEventArgs e)
+        {
+            if (cboChonMon.SelectedValue == null || string.IsNullOrWhiteSpace(txtTenLoaiMoi.Text) || !decimal.TryParse(txtGiaMoi.Text, out decimal gia))
+            {
+                MessageBox.Show("Điền đầy đủ tên loại và giá trị bằng số!", "Cảnh báo", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
+            using (SqlConnection conn = new SqlConnection(_connectionString))
+            {
+                conn.Open();
+                using (SqlCommand cmd = new SqlCommand("INSERT INTO PitchTypes (SportId, TenLoaiSan, GiaThueTheoGio) VALUES (@SportId, @Ten, @Gia)", conn))
+                {
+                    cmd.Parameters.AddWithValue("@SportId", cboChonMon.SelectedValue);
+                    cmd.Parameters.AddWithValue("@Ten", txtTenLoaiMoi.Text.Trim());
+                    cmd.Parameters.AddWithValue("@Gia", gia);
+                    cmd.ExecuteNonQuery();
+                }
+            }
+            MessageBox.Show("Thiết lập giá thành công!", "Thành công", MessageBoxButton.OK, MessageBoxImage.Information);
+            txtTenLoaiMoi.Clear(); txtGiaMoi.Clear();
+            LoadDataLoaiSan();
+        }
 
+        private void btnSavePitch_Click(object sender, RoutedEventArgs e)
+        {
+            if (string.IsNullOrWhiteSpace(txtMaSanMoi.Text) || cboLoaiSanMoi.SelectedValue == null) return;
             try
             {
                 using (SqlConnection conn = new SqlConnection(_connectionString))
                 {
                     conn.Open();
-                    string query = "INSERT INTO Pitches (Id, PitchTypeId, TenSan) VALUES (@Id, @TypeId, @Name)";
-                    using (SqlCommand cmd = new SqlCommand(query, conn))
+                    using (SqlCommand cmd = new SqlCommand("INSERT INTO Pitches (Id, PitchTypeId, TenSan) VALUES (@Id, @TypeId, @Name)", conn))
                     {
                         cmd.Parameters.AddWithValue("@Id", txtMaSanMoi.Text.Trim().ToUpper());
                         cmd.Parameters.AddWithValue("@TypeId", cboLoaiSanMoi.SelectedValue);
@@ -90,32 +134,20 @@ namespace quanlisan.Views
                         cmd.ExecuteNonQuery();
                     }
                 }
-                MessageBox.Show("Thêm sân mới vào danh mục thành công!", "Thành công", MessageBoxButton.OK, MessageBoxImage.Information);
-                txtMaSanMoi.Clear(); txtTenSanMoi.Clear();
                 LoadGridPitches();
+                txtMaSanMoi.Clear(); txtTenSanMoi.Clear();
             }
-            catch (Exception ex)
-            {
-                MessageBox.Show("Mã sân đã tồn tại hoặc lỗi dữ liệu: " + ex.Message, "Lỗi", MessageBoxButton.OK, MessageBoxImage.Error);
-            }
+            catch { MessageBox.Show("Mã sân bị trùng!", "Lỗi", MessageBoxButton.OK, MessageBoxImage.Error); }
         }
 
         private void btnDeletePitch_Click(object sender, RoutedEventArgs e)
         {
-            SanBong selected = dgPitches.SelectedItem as SanBong;
-            if (selected == null)
-            {
-                MessageBox.Show("Vui lòng tích chọn dòng sân muốn xóa khỏi bảng!", "Thông báo", MessageBoxButton.OK, MessageBoxImage.Warning);
-                return;
-            }
-
-            if (MessageBox.Show($"Bạn có chắc chắn muốn xóa bỏ {selected.TenSan} khỏi hệ thống?", "Xác nhận", MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes)
+            if (dgPitches.SelectedItem is SanBong selected)
             {
                 using (SqlConnection conn = new SqlConnection(_connectionString))
                 {
                     conn.Open();
-                    string query = "DELETE FROM Pitches WHERE Id = @Id";
-                    using (SqlCommand cmd = new SqlCommand(query, conn))
+                    using (SqlCommand cmd = new SqlCommand("DELETE FROM Pitches WHERE Id = @Id", conn))
                     {
                         cmd.Parameters.AddWithValue("@Id", selected.Id);
                         cmd.ExecuteNonQuery();
