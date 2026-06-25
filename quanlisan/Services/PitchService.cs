@@ -7,54 +7,94 @@ namespace quanlisan.Services
 {
     public class PitchService
     {
-        private readonly string _connectionString = "Server=LAPTOP-C9M44HON\\SQLEXPRESS;Database=HeThongQuanLyDatSanDb;Trusted_Connection=True;TrustServerCertificate=True;";
+        private readonly string _connectionString = "Server=LAPTOP-C9M44HON\\SQLEXPRESS;Database=HệThốngQuảnLýSânThểThao_TLDb;Trusted_Connection=True;TrustServerCertificate=True;";
 
-        public List<PitchGridModel> GetPitchesForGrid()
+        public List<PitchGridModel> GetPitchesTimeline(DateTime date, string sportFilter = "")
         {
             List<PitchGridModel> list = new List<PitchGridModel>();
 
             string query = @"
-                SELECT 
-                    s.Id AS MaSan,
-                    s.TenSan,
-                    s.LoaiSan,
-                    s.GiaThueTheoGio,
-                    CASE 
-                        WHEN ds.Id IS NOT NULL THEN 'Busy'
-                        ELSE 'Available'
-                    END AS TinhTrangThucTe
-                FROM SanBongs s
-                LEFT JOIN DatSans ds ON s.Id = ds.MaSan 
-                    AND ds.NgayDat = CONVERT(date, GETDATE())
-                    AND CONVERT(time, GETDATE()) BETWEEN CONVERT(time, ds.GioBatDau) AND CONVERT(time, ds.GioKetThuc)
-                    AND ds.TrangThai = 'Approved'";
+                SELECT p.Id, p.TenSan, pt.TenLoaiSan, pt.GiaThueTheoGio, s.TenBoMon
+                FROM Pitches p
+                INNER JOIN PitchTypes pt ON p.PitchTypeId = pt.Id
+                INNER JOIN Sports s ON pt.SportId = s.Id
+                WHERE p.TrangThai = 'Available'";
+
+            if (!string.IsNullOrEmpty(sportFilter))
+            {
+                query += " AND s.TenBoMon = @SportName";
+            }
 
             using (SqlConnection conn = new SqlConnection(_connectionString))
             {
+                conn.Open();
+
+                List<PitchGridModel> tempPitches = new List<PitchGridModel>();
                 using (SqlCommand cmd = new SqlCommand(query, conn))
                 {
-                    conn.Open();
+                    if (!string.IsNullOrEmpty(sportFilter))
+                        cmd.Parameters.AddWithValue("@SportName", sportFilter);
+
                     using (SqlDataReader reader = cmd.ExecuteReader())
                     {
                         while (reader.Read())
                         {
-                            string trangThai = reader["TinhTrangThucTe"].ToString();
-                            string mauSac = (trangThai == "Busy") ? "#E74C3C" : "#2ECC71";
-
-                            list.Add(new PitchGridModel
+                            var model = new PitchGridModel
                             {
-                                MaSan = reader["MaSan"].ToString(),
+                                MaSan = reader["Id"].ToString(),
                                 TenSan = reader["TenSan"].ToString(),
-                                LoaiSan = reader["LoaiSan"].ToString(),
-                                GiaThueTheoGio = Convert.ToDecimal(reader["GiaThueTheoGio"]),
-                                TrangThai = (trangThai == "Busy") ? "ĐANG ĐÁ" : "SÂN TRỐNG",
-                                MauSacTrangThai = mauSac
-                            });
+                                ThongTinSan = $"{reader["TenLoaiSan"]} - {Convert.ToDecimal(reader["GiaThueTheoGio"]):N0}đ/h"
+                            };
+                            for (int i = 0; i < 38; i++) model.CellColors.Add("White");
+                            tempPitches.Add(model);
                         }
                     }
                 }
+
+                string queryBooking = @"
+                    SELECT MaSan, GioBatDau, GioKetThuc, LoaiLịch 
+                    FROM DatSans 
+                    WHERE NgayDat = @SelectedDate AND TrangThai = 'Approved'";
+
+                using (SqlCommand cmdBook = new SqlCommand(queryBooking, conn))
+                {
+                    cmdBook.Parameters.AddWithValue("@SelectedDate", date.Date);
+                    using (SqlDataReader readerBook = cmdBook.ExecuteReader())
+                    {
+                        while (readerBook.Read())
+                        {
+                            string maSan = readerBook["MaSan"].ToString();
+                            TimeSpan tuGio = (TimeSpan)readerBook["GioBatDau"];
+                            TimeSpan denGio = (TimeSpan)readerBook["GioKetThuc"];
+                            string loaiLich = readerBook["LoaiLịch"].ToString();
+
+                            var pitch = tempPitches.Find(p => p.MaSan == maSan);
+                            if (pitch != null)
+                            {
+                                string color = (loaiLich == "Locked") ? "#7F8C8D" : "#E74C3C";
+                                FillColorsForTimeSpan(pitch.CellColors, tuGio, denGio, color);
+                            }
+                        }
+                    }
+                }
+                list.AddRange(tempPitches);
             }
             return list;
+        }
+
+        private void FillColorsForTimeSpan(List<string> cellColors, TimeSpan start, TimeSpan end, string color)
+        {
+            TimeSpan baseTime = TimeSpan.FromHours(5);
+            for (int i = 0; i < 38; i++)
+            {
+                TimeSpan currentBlockStart = baseTime + TimeSpan.FromMinutes(i * 30);
+                TimeSpan currentBlockEnd = currentBlockStart + TimeSpan.FromMinutes(30);
+
+                if (currentBlockStart >= start && currentBlockEnd <= end)
+                {
+                    cellColors[i] = color;
+                }
+            }
         }
     }
 }

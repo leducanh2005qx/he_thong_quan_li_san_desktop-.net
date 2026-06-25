@@ -1,11 +1,7 @@
 ﻿<Window x:Class="quanlisan.Views.BookingWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        xmlns:local="clr-namespace:quanlisan.Views"
-        mc:Ignorable="d"
-        Title="Ghi Nhận Lịch Đặt Sân - Chủ Sân Hệ Thống" Height="490" Width="430"
+        Title="Cập Nhật Trạng Thái Khung Giờ Sân" Height="480" Width="430"
         WindowStartupLocation="CenterScreen" ResizeMode="NoResize" Background="#F8F9FA">
     <Grid Margin="20">
         <Grid.RowDefinitions>
@@ -15,8 +11,8 @@
         </Grid.RowDefinitions>
 
         <StackPanel Grid.Row="0" Margin="0,0,0,15">
-            <TextBlock Text="ĐẶT SÂN CHO KHÁCH" FontSize="18" FontWeight="Bold" Foreground="#2C3E50"/>
-            <TextBlock Text="Điền thông tin khách cung cấp qua Điện thoại / Zalo để ghi nhận lên hệ thống" FontSize="12" Foreground="#7F8C8D"/>
+            <TextBlock Text="CẬP NHẬT NGHIỆP VỤ CA" FontSize="18" FontWeight="Bold" Foreground="#2C3E50"/>
+            <TextBlock x:Name="lblNgayXem" Text="Ngày đặt lịch: 25/06/2026" FontSize="12" Foreground="#E67E22" FontWeight="SemiBold"/>
             <Separator Margin="0,10,0,0"/>
         </StackPanel>
 
@@ -28,29 +24,14 @@
                         <ColumnDefinition Width="*"/>
                     </Grid.ColumnDefinitions>
                     <StackPanel Grid.Column="0" Margin="0,0,5,0">
-                        <TextBlock Text="Tên sân:" FontWeight="SemiBold" Margin="0,0,0,5" Foreground="#34495E"/>
-                        <TextBox x:Name="txtTenSan" IsReadOnly="True" Background="#E9ECEF" Padding="6"/>
+                        <TextBlock Text="Mã sân:" FontWeight="SemiBold" Margin="0,0,0,5"/>
+                        <TextBox x:Name="txtMaSan" IsReadOnly="True" Background="#E9ECEF" Padding="6"/>
                     </StackPanel>
                     <StackPanel Grid.Column="1" Margin="5,0,0,0">
-                        <TextBlock Text="Loại sân:" FontWeight="SemiBold" Margin="0,0,0,5" Foreground="#34495E"/>
-                        <TextBox x:Name="txtLoaiSan" IsReadOnly="True" Background="#E9ECEF" Padding="6"/>
+                        <TextBlock Text="Tên sân hiển thị:" FontWeight="SemiBold" Margin="0,0,0,5"/>
+                        <TextBox x:Name="txtTenSan" IsReadOnly="True" Background="#E9ECEF" Padding="6"/>
                     </StackPanel>
                 </Grid>
-
-                <StackPanel Margin="0,0,0,12">
-                    <TextBlock Text="Đơn giá cố định (đ/giờ):" FontWeight="SemiBold" Margin="0,0,0,5" Foreground="#34495E"/>
-                    <TextBox x:Name="txtGiaSan" IsReadOnly="True" Background="#E9ECEF" Padding="6"/>
-                </StackPanel>
-
-                <StackPanel Margin="0,0,0,12">
-                    <TextBlock Text="Tên khách hàng đặt:" FontWeight="SemiBold" Margin="0,0,0,5" Foreground="#34495E"/>
-                    <TextBox x:Name="txtTenKhachHang" Padding="6" BorderBrush="#BDC3C7"/>
-                </StackPanel>
-
-                <StackPanel Margin="0,0,0,12">
-                    <TextBlock Text="Số điện thoại liên hệ:" FontWeight="SemiBold" Margin="0,0,0,5" Foreground="#34495E"/>
-                    <TextBox x:Name="txtSoDienThoai" Padding="6" BorderBrush="#BDC3C7"/>
-                </StackPanel>
 
                 <Grid Margin="0,0,0,12">
                     <Grid.ColumnDefinitions>
@@ -58,22 +39,33 @@
                         <ColumnDefinition Width="*"/>
                     </Grid.ColumnDefinitions>
                     <StackPanel Grid.Column="0" Margin="0,0,5,0">
-                        <TextBlock Text="Giờ bắt đầu (HH:mm):" FontWeight="SemiBold" Margin="0,0,0,5" Foreground="#34495E"/>
-                        <TextBox x:Name="txtGioBatDau" Text="17:00" Padding="6" BorderBrush="#BDC3C7"/>
+                        <TextBlock Text="Giờ bắt đầu (HH:mm):" FontWeight="SemiBold" Margin="0,0,0,5" Foreground="#2980B9"/>
+                        <TextBox x:Name="txtGioBatDau" Padding="6" IsReadOnly="True" Background="#E9ECEF"/>
                     </StackPanel>
                     <StackPanel Grid.Column="1" Margin="5,0,0,0">
-                        <TextBlock Text="Giờ kết thúc (HH:mm):" FontWeight="SemiBold" Margin="0,0,0,5" Foreground="#34495E"/>
-                        <TextBox x:Name="txtGioKetThuc" Text="18:30" Padding="6" BorderBrush="#BDC3C7"/>
+                        <TextBlock Text="Giờ kết thúc (HH:mm):" FontWeight="SemiBold" Margin="0,0,0,5" Foreground="#2980B9"/>
+                        <TextBox x:Name="txtGioKetThuc" Padding="6" IsReadOnly="True" Background="#E9ECEF"/>
                     </StackPanel>
                 </Grid>
+
+                <Border BorderBrush="#BDC3C7" BorderThickness="1" Padding="10" CornerRadius="4" Margin="0,5,0,0">
+                    <StackPanel>
+                        <TextBlock Text="* PHẦN NHẬP NẾU CÓ KHÁCH THUÊ SÂN:" FontWeight="Bold" Foreground="#27AE60" Margin="0,0,0,8"/>
+                        <TextBlock Text="Tên khách hàng đặt:" Margin="0,0,0,5"/>
+                        <TextBox x:Name="txtTenKhachHang" Padding="6" Margin="0,0,0,8"/>
+                        <TextBlock Text="Số điện thoại liên hệ:" Margin="0,0,0,5"/>
+                        <TextBox x:Name="txtSoDienThoai" Padding="6"/>
+                    </StackPanel>
+                </Border>
             </StackPanel>
         </ScrollViewer>
 
-        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,15,0,0">
-            <Button x:Name="btnHuy" Content="Hủy Bỏ" Width="90" Padding="8" Margin="0,0,10,0" 
-                    Background="#95A5A6" Foreground="White" BorderThickness="0" Click="btnHuy_Click"/>
-            <Button x:Name="btnXacNhan" Content="Ghi Nhận" Width="120" Padding="8" 
-                    Background="#2ECC71" Foreground="White" BorderThickness="0" FontWeight="Bold" Click="btnXacNhan_Click"/>
-        </StackPanel>
+        <Grid Grid.Row="2" Margin="0,15,0,0">
+            <Button x:Name="btnHuy" Content="Đóng" HorizontalAlignment="Left" Width="80" Padding="8" Background="#95A5A6" Foreground="White" BorderThickness="0" Click="btnHuy_Click"/>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button x:Name="btnLock" Content="🔒 Khóa Khung Giờ" Width="130" Padding="8" Margin="0,0,10,0" Background="#7F8C8D" Foreground="White" BorderThickness="0" FontWeight="SemiBold" Click="btnLock_Click"/>
+                <Button x:Name="btnXacNhan" Content="⚽ Ghi Nhận Đặt" Width="130" Padding="8" Background="#2ECC71" Foreground="White" BorderThickness="0" FontWeight="Bold" Click="btnXacNhan_Click"/>
+            </StackPanel>
+        </Grid>
     </Grid>
 </Window>

@@ -3,58 +3,53 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
-             xmlns:local="clr-namespace:quanlisan.Views"
              mc:Ignorable="d" 
-             d:DesignHeight="600" d:DesignWidth="800"
-             Background="#F5F6FA">
-    <Grid Margin="20">
+             d:DesignHeight="600" d:DesignWidth="1000" Background="#F5F6FA">
+    <Grid Margin="15">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
-        <StackPanel Grid.Row="0" Margin="0,0,0,20">
-            <TextBlock Text="MÀN HÌNH QUẢN LÝ TRẠNG THÁI SÂN THỰC TẾ" FontSize="22" FontWeight="Bold" Foreground="#2C3E50"/>
-            <TextBlock Text="* Hướng dẫn: Nhấp đúp chuột vào ô SÂN TRỐNG để tiến hành nhập thông tin đặt ca cho khách." FontSize="13" Foreground="#7F8C8D" Margin="0,5,0,10"/>
-
-            <StackPanel Orientation="Horizontal" Margin="0,5,0,0">
-                <Border Width="20" Height="20" Background="#2ECC71" CornerRadius="4"/>
-                <TextBlock Text="Sân Trống (Available)" VerticalAlignment="Center" Margin="8,0,20,0" FontWeight="SemiBold" Foreground="#2C3E50"/>
-
-                <Border Width="20" Height="20" Background="#E74C3C" CornerRadius="4"/>
-                <TextBlock Text="Đang Đá / Đã Có Lịch (Busy)" VerticalAlignment="Center" Margin="8,0,0,0" FontWeight="SemiBold" Foreground="#2C3E50"/>
+        <Grid Grid.Row="0" Margin="0,0,0,15">
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <Button x:Name="btnAll" Content="Tất Cả Sân" Padding="12,6" Margin="0,0,8,0" Background="#34495E" Foreground="White" BorderThickness="0" Click="Filter_Click"/>
+                <Button x:Name="btnBongDa" Content="⚽ Bóng Đá" Padding="12,6" Margin="0,0,8,0" Background="#BDC3C7" Foreground="#2C3E50" BorderThickness="0" Click="Filter_Click"/>
+                <Button x:Name="btnCauLong" Content="🏸 Cầu Lông" Padding="12,6" Margin="0,0,8,0" Background="#BDC3C7" Foreground="#2C3E50" BorderThickness="0" Click="Filter_Click"/>
+                <Button x:Name="btnPickleball" Content="🏓 Pickleball" Padding="12,6" Margin="0,0,8,0" Background="#BDC3C7" Foreground="#2C3E50" BorderThickness="0" Click="Filter_Click"/>
             </StackPanel>
+
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                <TextBlock Text="Xem lịch ngày:" VerticalAlignment="Center" Margin="0,0,10,0" FontWeight="SemiBold" Foreground="#2C3E50"/>
+                <DatePicker x:Name="dpSelectedDate" Width="150" Padding="4" SelectedDateChanged="dpSelectedDate_SelectedDateChanged"/>
+            </StackPanel>
+        </Grid>
+
+        <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,15">
+            <Border Width="16" Height="16" Background="White" BorderBrush="#BDC3C7" BorderThickness="1" CornerRadius="2"/>
+            <TextBlock Text="Trống (Available)" VerticalAlignment="Center" Margin="6,0,20,0" FontSize="12" Foreground="#2C3E50"/>
+
+            <Border Width="16" Height="16" Background="#E74C3C" CornerRadius="2"/>
+            <TextBlock Text="Đã Đặt (Booked)" VerticalAlignment="Center" Margin="6,0,20,0" FontSize="12" Foreground="#2C3E50"/>
+
+            <Border Width="16" Height="16" Background="#7F8C8D" CornerRadius="2"/>
+            <TextBlock Text="Khoá Sân / Bảo Trì (Locked)" VerticalAlignment="Center" Margin="6,0,20,0" FontSize="12" Foreground="#2C3E50"/>
+
+            <TextBlock Text="* Hướng dẫn: Click chuột vào các ô trống liên tiếp để chọn khung giờ, sau đó nhấn '⚽ Đặt Lịch Theo Ca'." FontStyle="Italic" Foreground="#7F8C8D" VerticalAlignment="Center" Margin="30,0,0,0"/>
         </StackPanel>
 
-        <ListBox Grid.Row="1" x:Name="lstPitches" Background="Transparent" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
-            <ListBox.ItemsPanel>
-                <ItemsPanelTemplate>
-                    <WrapPanel Orientation="Horizontal" ItemWidth="190" ItemHeight="190"/>
-                </ItemsPanelTemplate>
-            </ListBox.ItemsPanel>
-            <ListBox.ItemTemplate>
-                <DataTemplate>
-                    <Border Margin="10" CornerRadius="8" Background="White" BorderThickness="2" BorderBrush="{Binding MauSacTrangThai}" 
-                            MouseDown="Border_MouseDown" Cursor="Hand">
-                        <Grid>
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="*"/>
-                                <RowDefinition Height="Auto"/>
-                            </Grid.RowDefinitions>
+        <DataGrid Grid.Row="2" x:Name="dgTimeline" AutoGenerateColumns="False" CanUserAddRows="False" CanUserSortColumns="False" 
+                  Background="White" RowHeight="45" GridLinesVisibility="All" HorizontalGridLinesBrush="#EAEAEA" VerticalGridLinesBrush="#EAEAEA"
+                  MouseLeftButtonDown="dgTimeline_MouseLeftButtonDown" IsReadOnly="True" SelectionMode="Single">
+            <DataGrid.Columns>
+            </DataGrid.Columns>
+        </DataGrid>
 
-                            <StackPanel Grid.Row="0" VerticalAlignment="Center" HorizontalAlignment="Center">
-                                <TextBlock Text="{Binding TenSan}" FontSize="18" FontWeight="Bold" HorizontalAlignment="Center" Foreground="#2C3E50"/>
-                                <TextBlock Text="{Binding LoaiSan}" FontSize="13" HorizontalAlignment="Center" Foreground="#7F8C8D" Margin="0,5,0,0"/>
-                                <TextBlock Text="{Binding GiaThueTheoGio, StringFormat='{}{0:N0} đ/h'}" FontSize="14" FontWeight="SemiBold" HorizontalAlignment="Center" Foreground="#2980B9" Margin="0,5,0,0"/>
-                            </StackPanel>
-
-                            <Border Grid.Row="1" Background="{Binding MauSacTrangThai}" CornerRadius="0,0,6,6" Padding="8">
-                                <TextBlock Text="{Binding TrangThai}" Foreground="White" FontWeight="Bold" HorizontalAlignment="Center" FontSize="12"/>
-                            </Border>
-                        </Grid>
-                    </Border>
-                </DataTemplate>
-            </ListBox.ItemTemplate>
-        </ListBox>
+        <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,15,0,0">
+            <TextBlock x:Name="lblSelectionInfo" Text="Đã chọn: Chưa chọn ô nào" VerticalAlignment="Center" Margin="0,0,15,0" Foreground="#2980B9" FontWeight="SemiBold"/>
+            <Button x:Name="btnDatLịchCa" Content="⚽ Đặt Lịch Theo Ca" Padding="15,8" Background="#2ECC71" Foreground="White" BorderThickness="0" FontWeight="Bold" Cursor="Hand" Click="btnDatLịchCa_Click"/>
+        </StackPanel>
     </Grid>
 </UserControl>
