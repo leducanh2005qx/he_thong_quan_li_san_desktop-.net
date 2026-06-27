@@ -90,7 +90,7 @@ namespace quanlisan.Views
                     cmd.ExecuteNonQuery();
                 }
             }
-            MessageBox.Show("Đã thêm Bộ môn mới!", "Thành công", MessageBoxButton.OK, MessageBoxImage.Information);
+            MessageBox.Show("Đã thêm Bộ môn mới thành công!", "Thành công", MessageBoxButton.OK, MessageBoxImage.Information);
             txtTenMonMoi.Clear();
             LoadDataBoMon();
         }
@@ -99,7 +99,7 @@ namespace quanlisan.Views
         {
             if (cboChonMon.SelectedValue == null || string.IsNullOrWhiteSpace(txtTenLoaiMoi.Text) || !decimal.TryParse(txtGiaMoi.Text, out decimal gia))
             {
-                MessageBox.Show("Điền đầy đủ tên loại và giá trị bằng số!", "Cảnh báo", MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show("Vui lòng chọn bộ môn, điền tên loại sân và nhập giá tiền hợp lệ!", "Cảnh báo", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
             using (SqlConnection conn = new SqlConnection(_connectionString))
@@ -113,14 +113,18 @@ namespace quanlisan.Views
                     cmd.ExecuteNonQuery();
                 }
             }
-            MessageBox.Show("Thiết lập giá thành công!", "Thành công", MessageBoxButton.OK, MessageBoxImage.Information);
+            MessageBox.Show("Thiết lập phân loại giá mới thành công!", "Thành công", MessageBoxButton.OK, MessageBoxImage.Information);
             txtTenLoaiMoi.Clear(); txtGiaMoi.Clear();
             LoadDataLoaiSan();
         }
 
         private void btnSavePitch_Click(object sender, RoutedEventArgs e)
         {
-            if (string.IsNullOrWhiteSpace(txtMaSanMoi.Text) || cboLoaiSanMoi.SelectedValue == null) return;
+            if (string.IsNullOrWhiteSpace(txtMaSanMoi.Text) || string.IsNullOrWhiteSpace(txtTenSanMoi.Text) || cboLoaiSanMoi.SelectedValue == null)
+            {
+                MessageBox.Show("Vui lòng nhập đầy đủ thông tin mã sân, tên sân và loại giá áp dụng!", "Thông báo", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
             try
             {
                 using (SqlConnection conn = new SqlConnection(_connectionString))
@@ -136,24 +140,28 @@ namespace quanlisan.Views
                 }
                 LoadGridPitches();
                 txtMaSanMoi.Clear(); txtTenSanMoi.Clear();
+                MessageBox.Show("Đã thêm sân thực tế vào hệ thống thành công!", "Thành công", MessageBoxButton.OK, MessageBoxImage.Information);
             }
-            catch { MessageBox.Show("Mã sân bị trùng!", "Lỗi", MessageBoxButton.OK, MessageBoxImage.Error); }
+            catch { MessageBox.Show("Mã định danh sân bị trùng lặp dưới hệ thống DB!", "Lỗi", MessageBoxButton.OK, MessageBoxImage.Error); }
         }
 
         private void btnDeletePitch_Click(object sender, RoutedEventArgs e)
         {
             if (dgPitches.SelectedItem is SanBong selected)
             {
-                using (SqlConnection conn = new SqlConnection(_connectionString))
+                if (MessageBox.Show($"Bạn có chắc chắn muốn xóa sân [{selected.TenSan}] ra khỏi hệ thống không?", "Xác nhận xóa", MessageBoxButton.YesNo, MessageBoxImage.Warning) == MessageBoxResult.Yes)
                 {
-                    conn.Open();
-                    using (SqlCommand cmd = new SqlCommand("DELETE FROM Pitches WHERE Id = @Id", conn))
+                    using (SqlConnection conn = new SqlConnection(_connectionString))
                     {
-                        cmd.Parameters.AddWithValue("@Id", selected.Id);
-                        cmd.ExecuteNonQuery();
+                        conn.Open();
+                        using (SqlCommand cmd = new SqlCommand("DELETE FROM Pitches WHERE Id = @Id", conn))
+                        {
+                            cmd.Parameters.AddWithValue("@Id", selected.Id);
+                            cmd.ExecuteNonQuery();
+                        }
                     }
+                    LoadGridPitches();
                 }
-                LoadGridPitches();
             }
         }
     }

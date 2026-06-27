@@ -1,122 +1,225 @@
 ﻿using System;
 using System.Data.SqlClient;
 using System.Windows;
+using System.Windows.Controls;
 
 namespace quanlisan.Views
 {
     public partial class BookingWindow : Window
     {
-        private readonly DateTime _targetDate;
+        private string _maSan;
+        private DateTime _ngayDat;
+        private decimal _giaGocTheoGio;
         private readonly string _connectionString = "Server=LAPTOP-C9M44HON\\SQLEXPRESS;Database=HệThốngQuảnLýSânThểThao_TLDb;Trusted_Connection=True;TrustServerCertificate=True;";
 
-        public BookingWindow(string maSan, string tenSan, string thongTinGia, DateTime targetDate, string gioBD, string gioKT)
+        public BookingWindow(string maSan, string tenSan, string giaInfo, DateTime ngayDat, string gioBD, string gioKT)
         {
             InitializeComponent();
-            _targetDate = targetDate;
+            _maSan = maSan;
+            _ngayDat = ngayDat;
 
-            txtMaSan.Text = maSan;
-            if (string.IsNullOrEmpty(tenSan) || tenSan == "Sân Đang Chọn") LoadTenSanById(maSan);
-            else txtTenSan.Text = tenSan;
-
+            txtHeaderSan.Text = $"SÂN: {maSan} - {tenSan}";
+            txtHeaderGia.Text = $"Ngày đá: {ngayDat:dd/MM/yyyy} | Khung giờ: {gioBD} - {gioKT}";
             txtGioBatDau.Text = gioBD;
             txtGioKetThuc.Text = gioKT;
-            lblNgayXem.Text = $"Ngày xử lý lịch: {targetDate:dd/MM/yyyy}";
+
+            _giaGocTheoGio = ExtractPrice(giaInfo);
+            TinhToanTongTienRealTime();
         }
 
-        private void LoadTenSanById(string maSan)
+        private decimal ExtractPrice(string text)
         {
-            using (SqlConnection conn = new SqlConnection(_connectionString))
+            try
             {
-                conn.Open();
-                string query = "SELECT TenSan FROM Pitches WHERE Id = @Id";
-                using (SqlCommand cmd = new SqlCommand(query, conn))
-                {
-                    cmd.Parameters.AddWithValue("@Id", maSan);
-                    txtTenSan.Text = cmd.ExecuteScalar()?.ToString() ?? "Sân không xác định";
-                }
+                return decimal.Parse(text.Replace("Đơn giá gốc:", "").Replace("đ/h", "").Replace(",", "").Replace(".", "").Trim());
+            }
+            catch
+            {
+                return 300000;
             }
         }
 
-        private bool KiemTraTrungLich(string gioBD, string gioKT)
+        private void TinhToanTongTienRealTime()
         {
-            using (SqlConnection conn = new SqlConnection(_connectionString))
-            {
-                conn.Open();
-                string checkQuery = @"
-                    SELECT COUNT(*) FROM DatSans 
-                    WHERE MaSan = @MaSan  AND NgayDat = @NgayDat AND TrangThai = 'Approved'
-                      AND NOT (
-                          CAST(GioKetThuc AS TIME) <= CAST(@GioBD AS TIME)
-                          OR 
-                          CAST(GioBatDau AS TIME) >= CAST(@GioKT AS TIME)
-                      )";
-
-                using (SqlCommand cmd = new SqlCommand(checkQuery, conn))
-                {
-                    cmd.Parameters.AddWithValue("@MaSan", txtMaSan.Text);
-                    cmd.Parameters.AddWithValue("@NgayDat", _targetDate.Date);
-                    cmd.Parameters.AddWithValue("@GioBD", gioBD);
-                    cmd.Parameters.AddWithValue("@GioKT", gioKT);
-
-                    return (int)cmd.ExecuteScalar() > 0;
-                }
-            }
-        }
-
-        private void ExecutionInsert(string loaiLich, string name, string phone)
-        {
-            string gioBD = txtGioBatDau.Text.Trim();
-            string gioKT = txtGioKetThuc.Text.Trim();
-
-            if (KiemTraTrungLich(gioBD, gioKT))
-            {
-                MessageBox.Show("Khung giờ này đã bị giao cắt với một lịch đặt hoặc lịch khóa trước đó của sân!", "Xung Đột Lịch Trình", MessageBoxButton.OK, MessageBoxImage.Error);
+            if (txtGioBatDau == null || txtGioKetThuc == null || string.IsNullOrEmpty(txtGioBatDau.Text) || string.IsNullOrEmpty(txtGioKetThuc.Text))
                 return;
+
+            if (!TimeSpan.TryParse(txtGioBatDau.Text, out TimeSpan t1) || !TimeSpan.TryParse(txtGioKetThuc.Text, out TimeSpan t2))
+                return;
+
+            double tongGio = (t2 - t1).TotalHours;
+
+            // XỬ LÝ CHỐNG ÂM TIỀN KHI CA ĐÁ VẮT QUA NỬA ĐÊM (VD: 22:30 ĐẾN 00:00)
+            if (tongGio < 0)
+            {
+                tongGio += 24;
             }
 
-            using (SqlConnection conn = new SqlConnection(_connectionString))
+            if (tongGio <= 0) return;
+
+            decimal tienSan = (decimal)tongGio * _giaGocTheoGio;
+
+            // Tính chiết khấu hợp đồng
+            if (cboLoaiLich.SelectedIndex == 1)
+                tienSan *= 0.9m;
+            else if (cboLoaiLich.SelectedIndex == 2)
+                tienSan *= 0.8m;
+            else if (cboLoaiLich.SelectedIndex == 3)
+                tienSan = 0;
+
+            txtTongTien.Text = $"{tienSan:N0} đ";
+        }
+
+        private void txtSoDienThoai_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            string sdt = txtSoDienThoai.Text.Trim();
+            if (sdt.Length >= 9)
             {
-                conn.Open();
-                string query = @"INSERT INTO DatSans (MaSan, TenKhachHang, SoDienThoai, GioBatDau, GioKetThuc, NgayDat, LoaiLịch) 
-                                VALUES (@MaSan, @Ten, @Phone, @GioBD, @GioKT, @Ngay, @Loai)";
-                using (SqlCommand cmd = new SqlCommand(query, conn))
+                using (SqlConnection conn = new SqlConnection(_connectionString))
                 {
-                    cmd.Parameters.AddWithValue("@MaSan", txtMaSan.Text);
-                    cmd.Parameters.AddWithValue("@Ten", string.IsNullOrEmpty(name) ? (object)DBNull.Value : name);
-                    cmd.Parameters.AddWithValue("@Phone", string.IsNullOrEmpty(phone) ? (object)DBNull.Value : phone);
-                    cmd.Parameters.AddWithValue("@GioBD", gioBD);
-                    cmd.Parameters.AddWithValue("@GioKT", gioKT);
-                    cmd.Parameters.AddWithValue("@Ngay", _targetDate.Date);
-                    cmd.Parameters.AddWithValue("@Loai", loaiLich);
-                    cmd.ExecuteNonQuery();
+                    conn.Open();
+                    using (SqlCommand cmd = new SqlCommand("SELECT TenKhachHang FROM Customers WHERE PhoneNumber = @Sdt", conn))
+                    {
+                        cmd.Parameters.AddWithValue("@Sdt", sdt);
+                        object result = cmd.ExecuteScalar();
+                        if (result != null)
+                            txtTenKhachHang.Text = result.ToString();
+                    }
                 }
             }
-            MessageBox.Show("Ghi nhận lịch thành công!", "Thành công", MessageBoxButton.OK, MessageBoxImage.Information);
-            this.DialogResult = true;
-            this.Close();
         }
 
-        private void btnXacNhan_Click(object sender, RoutedEventArgs e)
+        private void cboLoaiLich_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
-            if (string.IsNullOrWhiteSpace(txtTenKhachHang.Text))
+            if (cboLoaiLich.SelectedIndex == 3)
             {
-                MessageBox.Show("Vui lòng điền tên khách báo thuê ca!", "Thông báo", MessageBoxButton.OK, MessageBoxImage.Warning);
-                return;
-            }
-            ExecutionInsert("Booked", txtTenKhachHang.Text.Trim(), txtSoDienThoai.Text.Trim());
-        }
+                txtTenKhachHang.Text = "NỘI BỘ KHÓA SÂN";
+                txtSoDienThoai.Text = "N/A";
+                txtTenKhachHang.IsEnabled = txtSoDienThoai.IsEnabled = false;
 
-        private void btnLock_Click(object sender, RoutedEventArgs e)
-        {
-            if (MessageBox.Show("Bạn muốn KHÓA khung giờ này (Nghỉ/Bảo trì)?", "Xác nhận khóa", MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes)
-            {
-                ExecutionInsert("Locked", "", "");
+                // Ẩn ô tiền cọc khi khóa sân
+                if (txtTienCoc != null)
+                {
+                    txtTienCoc.Text = "0";
+                    txtTienCoc.IsEnabled = false;
+                }
             }
+            else if (txtTenKhachHang != null)
+            {
+                txtTenKhachHang.IsEnabled = txtSoDienThoai.IsEnabled = true;
+                if (txtTienCoc != null) txtTienCoc.IsEnabled = true;
+
+                if (txtTenKhachHang.Text == "NỘI BỘ KHÓA SÂN") txtTenKhachHang.Clear();
+                if (txtSoDienThoai.Text == "N/A") txtSoDienThoai.Clear();
+            }
+            TinhToanTongTienRealTime();
         }
 
         private void btnHuy_Click(object sender, RoutedEventArgs e)
         {
             this.DialogResult = false;
+            this.Close();
+        }
+
+        private void btnLuu_Click(object sender, RoutedEventArgs e)
+        {
+            if (string.IsNullOrWhiteSpace(txtTenKhachHang.Text) && cboLoaiLich.SelectedIndex != 3)
+            {
+                MessageBox.Show("Vui lòng điền tên khách hàng!", "Thông báo", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+
+            if (!TimeSpan.TryParse(txtGioBatDau.Text, out TimeSpan t1) || !TimeSpan.TryParse(txtGioKetThuc.Text, out TimeSpan t2))
+            {
+                MessageBox.Show("Khung giờ không đúng định dạng!", "Thông báo", MessageBoxButton.OK, MessageBoxImage.Error);
+                return;
+            }
+
+            // ĐỌC TIỀN CỌC TRƯỚC KHI LƯU
+            if (!decimal.TryParse(txtTienCoc.Text, out decimal tienCoc))
+            {
+                tienCoc = 0;
+            }
+
+            // Chặn đặt sân trong quá khứ
+            DateTime thoiDiemDatCa = _ngayDat.Date.Add(t1);
+            if (thoiDiemDatCa < DateTime.Now)
+            {
+                MessageBox.Show("Không thể thực hiện thao tác đặt lịch/khóa ca cho khung giờ trong quá khứ!", "Cảnh Báo Lịch Trình", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+
+            // Đồng bộ thông tin khách hàng vào CRM
+            if (cboLoaiLich.SelectedIndex != 3)
+            {
+                using (SqlConnection conn = new SqlConnection(_connectionString))
+                {
+                    conn.Open();
+                    using (SqlCommand cmd = new SqlCommand(@"IF NOT EXISTS (SELECT 1 FROM Customers WHERE PhoneNumber = @Sdt) INSERT INTO Customers (PhoneNumber, TenKhachHang) VALUES (@Sdt, @Ten) ELSE UPDATE Customers SET TenKhachHang = @Ten WHERE PhoneNumber = @Sdt", conn))
+                    {
+                        cmd.Parameters.AddWithValue("@Sdt", txtSoDienThoai.Text.Trim());
+                        cmd.Parameters.AddWithValue("@Ten", txtTenKhachHang.Text.Trim());
+                        cmd.ExecuteNonQuery();
+                    }
+                }
+            }
+
+            int soTuanLap = cboLoaiLich.SelectedIndex == 1 ? 4 : cboLoaiLich.SelectedIndex == 2 ? 52 : 1;
+            string loaiLichStr = cboLoaiLich.SelectedIndex == 3 ? "Locked" : cboLoaiLich.SelectedIndex == 0 ? "Booked" : "Fixed";
+            string chuoiId = Guid.NewGuid().ToString();
+
+            double tongGio = (t2 - t1).TotalHours;
+            if (tongGio < 0) tongGio += 24;
+
+            decimal tienSanMoiCa = (decimal)tongGio * _giaGocTheoGio;
+            if (loaiLichStr == "Fixed" && soTuanLap == 4) tienSanMoiCa *= 0.9m;
+            if (loaiLichStr == "Fixed" && soTuanLap == 52) tienSanMoiCa *= 0.8m;
+            if (loaiLichStr == "Locked") tienSanMoiCa = 0;
+
+            using (SqlConnection conn = new SqlConnection(_connectionString))
+            {
+                conn.Open();
+                for (int i = 0; i < soTuanLap; i++)
+                {
+                    DateTime ngayChay = _ngayDat.AddDays(i * 7);
+
+                    // Kiểm tra trùng lịch dưới SQL
+                    string checkSql = "SELECT COUNT(*) FROM DatSans WHERE MaSan = @MaSan AND NgayDat = @Ngay AND TrangThai = 'Approved' AND ((@GioBD >= GioBatDau AND @GioBD < GioKetThuc) OR (@GioKT > GioBatDau AND @GioKT <= GioKetThuc))";
+                    using (SqlCommand cmdCheck = new SqlCommand(checkSql, conn))
+                    {
+                        cmdCheck.Parameters.AddWithValue("@MaSan", _maSan);
+                        cmdCheck.Parameters.AddWithValue("@Ngay", ngayChay.Date);
+                        cmdCheck.Parameters.AddWithValue("@GioBD", t1);
+                        cmdCheck.Parameters.AddWithValue("@GioKT", t2);
+
+                        if (Convert.ToInt32(cmdCheck.ExecuteScalar()) > 0)
+                        {
+                            MessageBox.Show($"Trùng lịch ngày {ngayChay:dd/MM/yyyy}! Hệ thống tự động bỏ qua ca này.", "Trùng Lịch", MessageBoxButton.OK, MessageBoxImage.Warning);
+                            continue;
+                        }
+                    }
+
+                    // Lưu Tiền Cọc vào Database
+                    string insSql = "INSERT INTO DatSans (MaSan, TenKhachHang, SoDienThoai, NgayDat, GioBatDau, GioKetThuc, LoaiLịch, TongTienSan, TienCoc, ChuoiLichId) VALUES (@MaSan, @Ten, @Sdt, @Ngay, @GioBD, @GioKT, @Loai, @Tien, @Coc, @ChuoiId)";
+                    using (SqlCommand cmdIns = new SqlCommand(insSql, conn))
+                    {
+                        cmdIns.Parameters.AddWithValue("@MaSan", _maSan);
+                        cmdIns.Parameters.AddWithValue("@Ten", txtTenKhachHang.Text.Trim());
+                        cmdIns.Parameters.AddWithValue("@Sdt", txtSoDienThoai.Text.Trim());
+                        cmdIns.Parameters.AddWithValue("@Ngay", ngayChay.Date);
+                        cmdIns.Parameters.AddWithValue("@GioBD", t1);
+                        cmdIns.Parameters.AddWithValue("@GioKT", t2);
+                        cmdIns.Parameters.AddWithValue("@Loai", loaiLichStr);
+                        cmdIns.Parameters.AddWithValue("@Tien", tienSanMoiCa);
+                        cmdIns.Parameters.AddWithValue("@Coc", tienCoc);
+                        cmdIns.Parameters.AddWithValue("@ChuoiId", loaiLichStr == "Fixed" ? chuoiId : (object)DBNull.Value);
+
+                        cmdIns.ExecuteNonQuery();
+                    }
+                }
+            }
+            MessageBox.Show("Đã đồng bộ lưu lịch lên hệ thống cơ sở dữ liệu thành công!", "Thành công", MessageBoxButton.OK, MessageBoxImage.Information);
+            this.DialogResult = true;
             this.Close();
         }
     }

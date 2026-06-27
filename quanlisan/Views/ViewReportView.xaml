@@ -9,54 +9,68 @@
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
-        <StackPanel Grid.Row="0" Margin="0,0,0,15">
-            <TextBlock Text="BÁO CÁO THỐNG KÊ DOANH THU" FontSize="20" FontWeight="Bold" Foreground="#2C3E50"/>
-            <StackPanel Orientation="Horizontal" Margin="0,15,0,0">
-                <TextBlock Text="Từ:" VerticalAlignment="Center" Margin="0,0,5,0" FontWeight="SemiBold"/>
-                <DatePicker x:Name="dpTuNgay" Width="120"/>
-                <TextBlock Text="Đến:" VerticalAlignment="Center" Margin="15,0,5,0" FontWeight="SemiBold"/>
-                <DatePicker x:Name="dpDenNgay" Width="120"/>
-                <Button Content="🔍 Phân Tích Dữ Liệu" Margin="15,0,0,0" Padding="15,5" Background="#34495E" Foreground="White" BorderThickness="0" FontWeight="Bold" Click="btnLoc_Click"/>
-            </StackPanel>
-        </StackPanel>
+        <Border Grid.Row="0" Background="White" Padding="15" CornerRadius="8" Margin="0,0,0,15" BorderBrush="#EAEAEA" BorderThickness="1">
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <TextBlock Text="📊 BÁO CÁO DOANH THU" FontSize="18" FontWeight="Bold" Foreground="#2C3E50" VerticalAlignment="Center" Margin="0,0,30,0"/>
 
-        <Grid Grid.Row="1" Margin="0,0,0,20">
+                <TextBlock Text="Từ ngày:" VerticalAlignment="Center" Margin="0,0,5,0" FontWeight="SemiBold"/>
+                <DatePicker x:Name="dpFromDate" Width="150" Margin="0,0,20,0" Padding="5"/>
+
+                <TextBlock Text="Đến ngày:" VerticalAlignment="Center" Margin="0,0,5,0" FontWeight="SemiBold"/>
+                <DatePicker x:Name="dpToDate" Width="150" Margin="0,0,20,0" Padding="5"/>
+
+                <Button Content="🔍 Thống Kê" Background="#3498DB" Foreground="White" Padding="20,8" FontWeight="Bold" BorderThickness="0" Cursor="Hand" Click="btnThongKe_Click"/>
+            </StackPanel>
+        </Border>
+
+        <Grid Grid.Row="1" Margin="0,0,0,15">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*"/>
                 <ColumnDefinition Width="*"/>
                 <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
 
-            <Border Grid.Column="0" Background="#3498DB" Padding="15" CornerRadius="8" Margin="0,0,10,0">
+            <Border Grid.Column="0" Background="White" Padding="20" CornerRadius="8" Margin="0,0,10,0" BorderBrush="#EAEAEA" BorderThickness="1">
                 <StackPanel>
-                    <TextBlock Text="TỔNG SỐ CA ĐẶT" Foreground="White" FontWeight="SemiBold"/>
-                    <TextBlock x:Name="txtTongCa" Text="0" FontSize="28" FontWeight="Bold" Foreground="White" Margin="0,5,0,0"/>
+                    <TextBlock Text="Tổng Số Ca Đặt" FontSize="14" Foreground="#7F8C8D" FontWeight="SemiBold"/>
+                    <TextBlock x:Name="lblTongCa" Text="0 Ca" FontSize="24" FontWeight="Bold" Foreground="#2C3E50" Margin="0,10,0,0"/>
                 </StackPanel>
             </Border>
 
-            <Border Grid.Column="1" Background="#E67E22" Padding="15" CornerRadius="8" Margin="5,0,5,0">
+            <Border Grid.Column="1" Background="White" Padding="20" CornerRadius="8" Margin="10,0,10,0" BorderBrush="#EAEAEA" BorderThickness="1">
                 <StackPanel>
-                    <TextBlock Text="MÔN HOT NHẤT" Foreground="White" FontWeight="SemiBold"/>
-                    <TextBlock x:Name="txtMonHot" Text="Chưa có dữ liệu" FontSize="22" FontWeight="Bold" Foreground="White" Margin="0,8,0,0"/>
+                    <TextBlock Text="Bộ Môn Ưa Chuộng Nhất" FontSize="14" Foreground="#7F8C8D" FontWeight="SemiBold"/>
+                    <TextBlock x:Name="lblBoMonHot" Text="Chưa có" FontSize="22" FontWeight="Bold" Foreground="#2980B9" Margin="0,12,0,0"/>
                 </StackPanel>
             </Border>
 
-            <Border Grid.Column="2" Background="#2ECC71" Padding="15" CornerRadius="8" Margin="10,0,0,0">
+            <Border Grid.Column="2" Background="White" Padding="20" CornerRadius="8" Margin="10,0,0,0" BorderBrush="#2ECC71" BorderThickness="1.5">
                 <StackPanel>
-                    <TextBlock Text="TỔNG DOANH THU (VNĐ)" Foreground="White" FontWeight="SemiBold"/>
-                    <TextBlock x:Name="txtTongDoanhThu" Text="0 đ" FontSize="28" FontWeight="Bold" Foreground="White" Margin="0,5,0,0"/>
+                    <TextBlock Text="Tổng Doanh Thu Gộp" FontSize="14" Foreground="#27AE60" FontWeight="Bold"/>
+                    <TextBlock x:Name="lblTongDoanhThu" Text="0 đ" FontSize="24" FontWeight="Bold" Foreground="#2ECC71" Margin="0,10,0,0"/>
                 </StackPanel>
             </Border>
         </Grid>
 
-        <DataGrid Grid.Row="2" x:Name="dgDoanhThu" AutoGenerateColumns="False" IsReadOnly="True" Background="White" BorderBrush="#EAEAEA">
-            <DataGrid.Columns>
-                <DataGridTextColumn Header="Ngày" Binding="{Binding NgayDat, StringFormat=dd/MM/yyyy}" Width="90"/>
-                <DataGridTextColumn Header="Khách Hàng" Binding="{Binding TenKhachHang}" Width="150"/>
-                <DataGridTextColumn Header="Môn" Binding="{Binding TenSan}" Width="150"/>
-                <DataGridTextColumn Header="Khung Giờ" Binding="{Binding KhungGio}" Width="120"/>
-                <DataGridTextColumn Header="Thành Tiền" Binding="{Binding ThanhTien, StringFormat={}{0:N0} đ}" Width="*" FontWeight="Bold"/>
-            </DataGrid.Columns>
-        </DataGrid>
+        <Border Grid.Row="2" Background="White" CornerRadius="8" BorderBrush="#EAEAEA" BorderThickness="1" Padding="10">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+                <TextBlock Grid.Row="0" Text="Danh sách ca khai thác chi tiết" FontWeight="Bold" Foreground="#7F8C8D" Margin="5,5,0,10"/>
+                <DataGrid Grid.Row="1" x:Name="dgReport" AutoGenerateColumns="False" IsReadOnly="True" Background="White" RowHeight="35" AlternatingRowBackground="#F9F9F9">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Ngày Đá" Binding="{Binding NgayDat, StringFormat={}{0:dd/MM/yyyy}}" Width="100"/>
+                        <DataGridTextColumn Header="Khách Hàng" Binding="{Binding TenKhachHang}" Width="150"/>
+                        <DataGridTextColumn Header="Sân Khai Thác" Binding="{Binding TenSan}" Width="130"/>
+                        <DataGridTextColumn Header="Khung Giờ" Binding="{Binding KhungGio}" Width="120"/>
+                        <DataGridTextColumn Header="Tiền Sân" Binding="{Binding TongTienSan, StringFormat={}{0:N0} đ}" Width="110"/>
+                        <DataGridTextColumn Header="Tiền Dịch Vụ" Binding="{Binding TienDichVu, StringFormat={}{0:N0} đ}" Width="110"/>
+                        <DataGridTextColumn Header="Tổng Doanh Thu" Binding="{Binding TongDoanhThuCa, StringFormat={}{0:N0} đ}" Width="*"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Grid>
+        </Border>
     </Grid>
 </UserControl>

@@ -13,13 +13,19 @@ F:\quanlisanbong.net\quanlisan\bin\Debug\net10.0-windows\HeThongQuanLyDatSan.Dat
 F:\quanlisanbong.net\quanlisan\bin\Debug\net10.0-windows\HeThongQuanLyDatSan.Data.pdb
 F:\quanlisanbong.net\quanlisan\obj\Debug\net10.0-windows\quanlisan.csproj.AssemblyReference.cache
 F:\quanlisanbong.net\quanlisan\obj\Debug\net10.0-windows\MainWindow.baml
+F:\quanlisanbong.net\quanlisan\obj\Debug\net10.0-windows\Views\BookingDetailWindow.baml
 F:\quanlisanbong.net\quanlisan\obj\Debug\net10.0-windows\Views\BookingWindow.baml
 F:\quanlisanbong.net\quanlisan\obj\Debug\net10.0-windows\Views\ViewCategoryView.baml
 F:\quanlisanbong.net\quanlisan\obj\Debug\net10.0-windows\Views\ViewPitchView.baml
+F:\quanlisanbong.net\quanlisan\obj\Debug\net10.0-windows\Views\ViewReportView.baml
+F:\quanlisanbong.net\quanlisan\obj\Debug\net10.0-windows\Views\ViewServiceView.baml
 F:\quanlisanbong.net\quanlisan\obj\Debug\net10.0-windows\MainWindow.g.cs
+F:\quanlisanbong.net\quanlisan\obj\Debug\net10.0-windows\Views\BookingDetailWindow.g.cs
 F:\quanlisanbong.net\quanlisan\obj\Debug\net10.0-windows\Views\BookingWindow.g.cs
 F:\quanlisanbong.net\quanlisan\obj\Debug\net10.0-windows\Views\ViewCategoryView.g.cs
 F:\quanlisanbong.net\quanlisan\obj\Debug\net10.0-windows\Views\ViewPitchView.g.cs
+F:\quanlisanbong.net\quanlisan\obj\Debug\net10.0-windows\Views\ViewReportView.g.cs
+F:\quanlisanbong.net\quanlisan\obj\Debug\net10.0-windows\Views\ViewServiceView.g.cs
 F:\quanlisanbong.net\quanlisan\obj\Debug\net10.0-windows\App.g.cs
 F:\quanlisanbong.net\quanlisan\obj\Debug\net10.0-windows\quanlisan_MarkupCompile.cache
 F:\quanlisanbong.net\quanlisan\obj\Debug\net10.0-windows\quanlisan.g.resources
@@ -34,5 +40,3 @@ F:\quanlisanbong.net\quanlisan\obj\Debug\net10.0-windows\refint\quanlisan.dll
 F:\quanlisanbong.net\quanlisan\obj\Debug\net10.0-windows\quanlisan.pdb
 F:\quanlisanbong.net\quanlisan\obj\Debug\net10.0-windows\quanlisan.genruntimeconfig.cache
 F:\quanlisanbong.net\quanlisan\obj\Debug\net10.0-windows\ref\quanlisan.dll
-F:\quanlisanbong.net\quanlisan\obj\Debug\net10.0-windows\Views\ViewReportView.baml
-F:\quanlisanbong.net\quanlisan\obj\Debug\net10.0-windows\Views\ViewReportView.g.cs

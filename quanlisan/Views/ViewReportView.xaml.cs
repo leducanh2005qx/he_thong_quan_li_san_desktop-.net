@@ -1,84 +1,131 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Data.SqlClient;
-using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
-using quanlisan.Models;
 
 namespace quanlisan.Views
 {
     public partial class ViewReportView : UserControl
     {
-        private readonly string _connectionString = "Server=LAPTOP-C9M44HON\\SQLEXPRESS;Database=HệThốngQuảnLýSânThểThao_TLDb;Trusted_Connection=True;TrustServerCertificate=True;";
+        private readonly string _connStr = "Server=LAPTOP-C9M44HON\\SQLEXPRESS;Database=HệThốngQuảnLýSânThểThao_TLDb;Trusted_Connection=True;TrustServerCertificate=True;";
 
         public ViewReportView()
         {
             InitializeComponent();
-            dpTuNgay.SelectedDate = new DateTime(DateTime.Now.Year, DateTime.Now.Month, 1);
-            dpDenNgay.SelectedDate = DateTime.Now;
+            // Mặc định lọc doanh thu trong vòng 30 ngày gần nhất khi vừa mở tab
+            dpFromDate.SelectedDate = DateTime.Now.AddDays(-30);
+            dpToDate.SelectedDate = DateTime.Now;
+            LoadDoanhThu();
         }
 
         public void LoadDoanhThu()
         {
-            if (dpTuNgay.SelectedDate == null || dpDenNgay.SelectedDate == null) return;
+            if (dpFromDate.SelectedDate == null || dpToDate.SelectedDate == null) return;
 
-            List<ReportModel> list = new List<ReportModel>();
-            decimal tongDoanhThu = 0;
+            DateTime fromDate = dpFromDate.SelectedDate.Value.Date;
+            DateTime toDate = dpToDate.SelectedDate.Value.Date;
+
             int tongCa = 0;
-            Dictionary<string, int> thongKeMon = new Dictionary<string, int>();
+            string boMonHot = "Chưa có dữ liệu";
+            decimal tongDoanhThuGhop = 0;
+            List<dynamic> listReportDetails = new List<dynamic>();
 
-            string query = @"
-                SELECT d.TenKhachHang, p.TenSan, d.NgayDat, d.GioBatDau, d.GioKetThuc, pt.GiaThueTheoGio, s.TenBoMon
-                FROM DatSans d
-                JOIN Pitches p ON d.MaSan = p.Id
-                JOIN PitchTypes pt ON p.PitchTypeId = pt.Id
-                JOIN Sports s ON pt.SportId = s.Id
-                WHERE d.LoaiLịch = 'Booked' AND d.NgayDat BETWEEN @TuNgay AND @DenNgay";
-
-            using (SqlConnection conn = new SqlConnection(_connectionString))
+            using (SqlConnection conn = new SqlConnection(_connStr))
             {
-                using (SqlCommand cmd = new SqlCommand(query, conn))
+                conn.Open();
+
+                // ================= LẤY TỔNG SỐ CA ĐÃ THANH TOÁN HOẶC ĐẶT TRƯỚC =================
+                string sqlCount = "SELECT COUNT(*) FROM DatSans WHERE NgayDat >= @From AND NgayDat <= @To AND TrangThai IN ('Approved', 'Completed')";
+                using (SqlCommand cmd = new SqlCommand(sqlCount, conn))
                 {
-                    cmd.Parameters.AddWithValue("@TuNgay", dpTuNgay.SelectedDate.Value.Date);
-                    cmd.Parameters.AddWithValue("@DenNgay", dpDenNgay.SelectedDate.Value.Date);
-                    conn.Open();
-                    using (SqlDataReader reader = cmd.ExecuteReader())
+                    cmd.Parameters.AddWithValue("@From", fromDate);
+                    cmd.Parameters.AddWithValue("@To", toDate);
+                    tongCa = Convert.ToInt32(cmd.ExecuteScalar());
+                }
+
+                // ================= TÌM BỘ MÔN ĐƯỢC THUÊ NHIỀU NHẤT =================
+                string sqlHotSport = @"
+                    SELECT TOP 1 s.TenBoMon 
+                    FROM DatSans d
+                    JOIN Pitches p ON d.MaSan = p.Id
+                    JOIN PitchTypes pt ON p.PitchTypeId = pt.Id
+                    JOIN Sports s ON pt.SportId = s.Id
+                    WHERE d.NgayDat >= @From AND d.NgayDat <= @To AND d.TrangThai IN ('Approved', 'Completed')
+                    GROUP BY s.TenBoMon
+                    ORDER BY COUNT(d.Id) DESC";
+
+                using (SqlCommand cmdHot = new SqlCommand(sqlHotSport, conn))
+                {
+                    cmdHot.Parameters.AddWithValue("@From", fromDate);
+                    cmdHot.Parameters.AddWithValue("@To", toDate);
+                    object resHot = cmdHot.ExecuteScalar();
+                    if (resHot != null) boMonHot = resHot.ToString();
+                }
+
+                // ================= TRÍCH XUẤT DOANH THU CHI TIẾT TỪNG CA (FIX LỖI ÂM TIỀN) =================
+                string sqlDetails = @"
+                    SELECT 
+                        d.Id,
+                        d.NgayDat,
+                        d.TenKhachHang,
+                        p.TenSan,
+                        d.GioBatDau,
+                        d.GioKetThuc,
+                        d.TongTienSan,
+                        ISNULL((SELECT SUM(SoLuong * GiaThoiDiemBan) FROM BookingServices WHERE BookingId = d.Id), 0) AS TienDichVu
+                    FROM DatSans d
+                    JOIN Pitches p ON d.MaSan = p.Id
+                    WHERE d.NgayDat >= @From AND d.NgayDat <= @To AND d.TrangThai IN ('Approved', 'Completed')
+                    ORDER BY d.NgayDat DESC, d.GioBatDau DESC";
+
+                using (SqlCommand cmdDetails = new SqlCommand(sqlDetails, conn))
+                {
+                    cmdDetails.Parameters.AddWithValue("@From", fromDate);
+                    cmdDetails.Parameters.AddWithValue("@To", toDate);
+
+                    using (SqlDataReader r = cmdDetails.ExecuteReader())
                     {
-                        while (reader.Read())
+                        while (r.Read())
                         {
-                            TimeSpan tuGio = (TimeSpan)reader["GioBatDau"];
-                            TimeSpan denGio = (TimeSpan)reader["GioKetThuc"];
-                            double soGio = denGio.Subtract(tuGio).TotalHours;
-                            decimal tien = (decimal)soGio * Convert.ToDecimal(reader["GiaThueTheoGio"]);
-                            string tenBoMon = reader["TenBoMon"].ToString() ?? "";
+                            DateTime ngay = Convert.ToDateTime(r["NgayDat"]);
+                            string khach = r["TenKhachHang"].ToString();
+                            string san = r["TenSan"].ToString();
+                            TimeSpan bd = (TimeSpan)r["GioBatDau"];
+                            TimeSpan kt = (TimeSpan)r["GioKetThuc"];
 
-                            list.Add(new ReportModel
+                            // Lấy tiền sân trực tiếp (Do C# lúc tạo phiếu đã bảo vệ chống âm tiền rồi)
+                            decimal tienSan = Convert.ToDecimal(r["TongTienSan"]);
+                            decimal tienDv = Convert.ToDecimal(r["TienDichVu"]);
+                            decimal tongCongCa = tienSan + tienDv;
+
+                            tongDoanhThuGhop += tongCongCa;
+
+                            listReportDetails.Add(new
                             {
-                                TenKhachHang = reader["TenKhachHang"].ToString() ?? "Khách Lẻ",
-                                TenSan = $"[{tenBoMon}] {reader["TenSan"]}",
-                                NgayDat = Convert.ToDateTime(reader["NgayDat"]),
-                                KhungGio = $"{tuGio:hh\\:mm} - {denGio:hh\\:mm}",
-                                ThanhTien = tien
+                                NgayDat = ngay,
+                                TenKhachHang = string.IsNullOrEmpty(khach) ? "Khách vãng lai" : khach,
+                                TenSan = san,
+                                KhungGio = $"{bd:hh\\:mm} - {kt:hh\\:mm}",
+                                TongTienSan = tienSan,
+                                TienDichVu = tienDv,
+                                TongDoanhThuCa = tongCongCa
                             });
-
-                            tongDoanhThu += tien;
-                            tongCa++;
-                            if (thongKeMon.ContainsKey(tenBoMon)) thongKeMon[tenBoMon]++;
-                            else thongKeMon.Add(tenBoMon, 1);
                         }
                     }
                 }
             }
 
-            dgDoanhThu.ItemsSource = list.OrderByDescending(x => x.NgayDat).ToList();
-
-            // Cập nhật lên các thẻ Dashboard
-            txtTongDoanhThu.Text = $"{tongDoanhThu:N0} đ";
-            txtTongCa.Text = tongCa.ToString();
-            txtMonHot.Text = thongKeMon.Count > 0 ? thongKeMon.OrderByDescending(x => x.Value).First().Key : "Trống";
+            // Đổ dữ liệu lên các thẻ chỉ số KPIs và DataGrid giao diện
+            lblTongCa.Text = $"{tongCa} Ca";
+            lblBoMonHot.Text = boMonHot;
+            lblTongDoanhThu.Text = $"{tongDoanhThuGhop:N0} đ";
+            dgReport.ItemsSource = listReportDetails;
         }
 
-        private void btnLoc_Click(object sender, RoutedEventArgs e) { LoadDoanhThu(); }
+        private void btnThongKe_Click(object sender, RoutedEventArgs e)
+        {
+            LoadDoanhThu();
+        }
     }
 }
