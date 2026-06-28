@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Data.SqlClient;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 
 namespace quanlisan.Views
 {
@@ -28,8 +29,15 @@ namespace quanlisan.Views
 
             int tongCa = 0;
             string boMonHot = "Chưa có dữ liệu";
+
+            // Các biến bóc tách dòng tiền chi tiết
+            decimal tongTienSan = 0;
+            decimal tongTienDoUong = 0;
+            decimal tongTienThueDo = 0;
+            decimal tongTienDenBu = 0;
             decimal tongDoanhThuGhop = 0;
-            List<dynamic> listReportDetails = new List<dynamic>();
+
+            List<ReportDetailModel> listReportDetails = new List<ReportDetailModel>();
 
             using (SqlConnection conn = new SqlConnection(_connStr))
             {
@@ -63,7 +71,7 @@ namespace quanlisan.Views
                     if (resHot != null) boMonHot = resHot.ToString();
                 }
 
-                // ================= TRÍCH XUẤT DOANH THU CHI TIẾT TỪNG CA (FIX LỖI ÂM TIỀN) =================
+                // ================= TRÍCH XUẤT DOANH THU CHI TIẾT TỪNG CA BÓC TÁCH 3 NGUỒN TIỀN =================
                 string sqlDetails = @"
                     SELECT 
                         d.Id,
@@ -72,8 +80,7 @@ namespace quanlisan.Views
                         p.TenSan,
                         d.GioBatDau,
                         d.GioKetThuc,
-                        d.TongTienSan,
-                        ISNULL((SELECT SUM(SoLuong * GiaThoiDiemBan) FROM BookingServices WHERE BookingId = d.Id), 0) AS TienDichVu
+                        d.TongTienSan
                     FROM DatSans d
                     JOIN Pitches p ON d.MaSan = p.Id
                     WHERE d.NgayDat >= @From AND d.NgayDat <= @To AND d.TrangThai IN ('Approved', 'Completed')
@@ -88,27 +95,78 @@ namespace quanlisan.Views
                     {
                         while (r.Read())
                         {
+                            int bookingId = Convert.ToInt32(r["Id"]);
                             DateTime ngay = Convert.ToDateTime(r["NgayDat"]);
                             string khach = r["TenKhachHang"].ToString();
                             string san = r["TenSan"].ToString();
                             TimeSpan bd = (TimeSpan)r["GioBatDau"];
                             TimeSpan kt = (TimeSpan)r["GioKetThuc"];
 
-                            // Lấy tiền sân trực tiếp (Do C# lúc tạo phiếu đã bảo vệ chống âm tiền rồi)
-                            decimal tienSan = Convert.ToDecimal(r["TongTienSan"]);
-                            decimal tienDv = Convert.ToDecimal(r["TienDichVu"]);
-                            decimal tongCongCa = tienSan + tienDv;
+                            decimal tienSanCa = Convert.ToDecimal(r["TongTienSan"]);
+                            tongTienSan += tienSanCa;
 
+                            // Bóc tách chi tiết dịch vụ của ca
+                            decimal tienDoUongCa = 0;
+                            decimal tienThueDoCa = 0;
+                            decimal tienDenBuCa = 0;
+
+                            using (SqlConnection connSub = new SqlConnection(_connStr))
+                            {
+                                connSub.Open();
+                                string sqlSub = @"SELECT bs.SoLuong, bs.GiaThoiDiemBan, ISNULL(bs.TrangThai, 0) as TrangThaiHongHoc, s.LoaiDichVu, ISNULL(s.GiaDenBu, 0) as GiaDenBu 
+                                                  FROM BookingServices bs 
+                                                  JOIN Services s ON bs.ServiceId = s.Id 
+                                                  WHERE bs.BookingId = @BId";
+                                using (SqlCommand cmdSub = new SqlCommand(sqlSub, connSub))
+                                {
+                                    cmdSub.Parameters.AddWithValue("@BId", bookingId);
+                                    using (SqlDataReader rSub = cmdSub.ExecuteReader())
+                                    {
+                                        while (rSub.Read())
+                                        {
+                                            int sl = Convert.ToInt32(rSub["SoLuong"]);
+                                            decimal giaThueBan = Convert.ToDecimal(rSub["GiaThoiDiemBan"]);
+                                            int trangThaiHongHoc = Convert.ToInt32(rSub["TrangThaiHongHoc"]);
+                                            decimal giaDenBu = Convert.ToDecimal(rSub["GiaDenBu"]);
+                                            string loaiDV = rSub["LoaiDichVu"].ToString();
+
+                                            if (loaiDV == "ThueDo")
+                                            {
+                                                // Tiền thuê = số lượng mượn * đơn giá thuê
+                                                decimal tienThueThuan = sl * giaThueBan;
+                                                // Tiền đền bù = số lượng hỏng * giá đền bù
+                                                decimal tienDenBuThuan = trangThaiHongHoc * giaDenBu;
+
+                                                tienThueDoCa += tienThueThuan;
+                                                tienDenBuCa += tienDenBuThuan;
+
+                                                tongTienThueDo += tienThueThuan;
+                                                tongTienDenBu += tienDenBuThuan;
+                                            }
+                                            else
+                                            {
+                                                decimal tienNuoc = sl * giaThueBan;
+                                                tienDoUongCa += tienNuoc;
+                                                tongTienDoUong += tienNuoc;
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+
+                            decimal tongCongCa = tienSanCa + tienDoUongCa + tienThueDoCa + tienDenBuCa;
                             tongDoanhThuGhop += tongCongCa;
 
-                            listReportDetails.Add(new
+                            listReportDetails.Add(new ReportDetailModel
                             {
+                                Id = bookingId,
                                 NgayDat = ngay,
                                 TenKhachHang = string.IsNullOrEmpty(khach) ? "Khách vãng lai" : khach,
                                 TenSan = san,
                                 KhungGio = $"{bd:hh\\:mm} - {kt:hh\\:mm}",
-                                TongTienSan = tienSan,
-                                TienDichVu = tienDv,
+                                TongTienSan = tienSanCa,
+                                TienDoUong = tienDoUongCa,
+                                TienThueVaPhat = tienThueDoCa + tienDenBuCa, // Gộp hiển thị trên lưới cột phụ thu
                                 TongDoanhThuCa = tongCongCa
                             });
                         }
@@ -119,6 +177,13 @@ namespace quanlisan.Views
             // Đổ dữ liệu lên các thẻ chỉ số KPIs và DataGrid giao diện
             lblTongCa.Text = $"{tongCa} Ca";
             lblBoMonHot.Text = boMonHot;
+
+            // Gán giá trị chi tiết các nguồn tiền
+            lblTongTienSan.Text = $"{tongTienSan:N0} đ";
+            lblTongTienNuoc.Text = $"{tongTienDoUong:N0} đ";
+            lblTongTienThue.Text = $"{tongTienThueDo:N0} đ";
+            lblTongTienPhat.Text = $"{tongTienDenBu:N0} đ";
+
             lblTongDoanhThu.Text = $"{tongDoanhThuGhop:N0} đ";
             dgReport.ItemsSource = listReportDetails;
         }
@@ -127,5 +192,32 @@ namespace quanlisan.Views
         {
             LoadDoanhThu();
         }
+
+        // ====================================================================
+        // SỰ KIỆN NHÁY ĐÚP CHUỘT ĐỂ XEM HÓA ĐƠN CHI TIẾT CỦA CA ĐẤU
+        // ====================================================================
+        private void dgReport_MouseDoubleClick(object sender, MouseButtonEventArgs e)
+        {
+            if (dgReport.SelectedItem is ReportDetailModel selectedCa)
+            {
+                ViewBillDetailWindow popUp = new ViewBillDetailWindow(selectedCa.Id, selectedCa.TenKhachHang, selectedCa.TongDoanhThuCa);
+                popUp.Owner = Window.GetWindow(this);
+                popUp.ShowDialog();
+            }
+        }
+    }
+
+    // Class Model phục vụ hiển thị dữ liệu trên DataGrid
+    public class ReportDetailModel
+    {
+        public int Id { get; set; }
+        public DateTime NgayDat { get; set; }
+        public string TenKhachHang { get; set; }
+        public string TenSan { get; set; }
+        public string KhungGio { get; set; }
+        public decimal TongTienSan { get; set; }
+        public decimal TienDoUong { get; set; }
+        public decimal TienThueVaPhat { get; set; }
+        public decimal TongDoanhThuCa { get; set; }
     }
 }

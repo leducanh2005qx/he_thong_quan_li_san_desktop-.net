@@ -8,6 +8,9 @@
     <Compile Update="Views\BookingWindow.xaml.cs">
       <SubType>Code</SubType>
     </Compile>
+    <Compile Update="Views\ViewBillDetailWindow.xaml.cs">
+      <SubType>Code</SubType>
+    </Compile>
     <Compile Update="Views\ViewCategoryView.xaml.cs">
       <SubType>Code</SubType>
     </Compile>

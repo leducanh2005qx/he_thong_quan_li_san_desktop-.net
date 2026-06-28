@@ -264,6 +264,9 @@ namespace quanlisan.Views
             try { return decimal.Parse(info.Split('-')[1].Replace("đ/h", "").Replace(",", "").Replace(".", "").Trim()); } catch { return 0; }
         }
 
+        // ======================================================================
+        // ĐÃ SỬA: Hàm tính tiền tạm tính chuẩn Real-time kết nối SQL áp dụng giá động
+        // ======================================================================
         private void UpdateSelectionInfo()
         {
             if (_selectedBlockIndices.Count == 0)
@@ -280,10 +283,37 @@ namespace quanlisan.Views
             double totalHours = _selectedBlockIndices.Count * 0.5;
             TimeSpan endTime = startTime + TimeSpan.FromHours(totalHours);
 
-            decimal tongTienTamTinh = (decimal)totalHours * _currentGiaTheoGio;
-
             string sStr = startTime.ToString(@"hh\:mm");
             string eStr = endTime.ToString(@"hh\:mm");
+
+            decimal tongTienTamTinh = 0;
+
+            // Chọc thẳng xuống SQL lấy giá động theo số ô quét thực tế, đồng bộ với Form đặt lịch
+            try
+            {
+                using (SqlConnection conn = new SqlConnection(_connStr))
+                {
+                    using (SqlCommand cmd = new SqlCommand("SELECT dbo.fn_TinhTienSanDong(@NgayDat, @GioBatDau, @SoBlock, @GiaGoc)", conn))
+                    {
+                        cmd.Parameters.AddWithValue("@NgayDat", dpSelectedDate.SelectedDate.Value.Date);
+                        cmd.Parameters.AddWithValue("@GioBatDau", startTime);
+                        cmd.Parameters.AddWithValue("@SoBlock", _selectedBlockIndices.Count);
+                        cmd.Parameters.AddWithValue("@GiaGoc", _currentGiaTheoGio);
+
+                        conn.Open();
+                        var obj = cmd.ExecuteScalar();
+                        if (obj != null && obj != DBNull.Value)
+                        {
+                            tongTienTamTinh = Convert.ToDecimal(obj);
+                        }
+                    }
+                }
+            }
+            catch
+            {
+                // Fallback nếu có sự cố SQL kết nối thì tính tạm tính tĩnh để không sập app
+                tongTienTamTinh = (decimal)totalHours * _currentGiaTheoGio;
+            }
 
             lblSelectionInfo.Text = $"Đã chọn: {sStr} - {eStr} ({totalHours} giờ) | Tạm tính: {tongTienTamTinh:N0} đ";
         }
@@ -320,4 +350,4 @@ namespace quanlisan.Views
 
         private void dpSelectedDate_SelectedDateChanged(object sender, SelectionChangedEventArgs e) { LoadTimelineData(); }
     }
-}
+}   

@@ -21,31 +21,71 @@
                     <ComboBoxItem Content="Dịch Vụ Thuê Đồ" Tag="ThueDo"/>
                 </ComboBox>
 
-                <TextBlock Text="Giá bán (VNĐ):" FontWeight="SemiBold" Margin="0,0,0,5"/>
+                <TextBlock Text="Giá bán/thuê (VNĐ):" FontWeight="SemiBold" Margin="0,0,0,5"/>
                 <TextBox x:Name="txtGiaDV" Padding="8" Margin="0,0,0,15"/>
+
+                <TextBlock Text="Giá đền bù khi hỏng (0 nếu đồ ăn/uống):" FontWeight="SemiBold" Foreground="#E67E22" Margin="0,0,0,5"/>
+                <TextBox x:Name="txtGiaDenBu" Text="0" Padding="8" Margin="0,0,0,15"/>
 
                 <TextBlock Text="Đơn vị tính (Chai, Bộ,...):" FontWeight="SemiBold" Margin="0,0,0,5"/>
                 <TextBox x:Name="txtDVT" Padding="8" Margin="0,0,0,20"/>
 
-                <Button Content="💾 Lưu Dịch Vụ Mới" Background="#2ECC71" Foreground="White" Padding="12" FontWeight="Bold" BorderThickness="0" Click="btnLuuDV_Click"/>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Button Grid.Column="0" Content="💾 Thêm Mới" Background="#2ECC71" Foreground="White" Padding="12" Margin="0,0,5,0" FontWeight="Bold" BorderThickness="0" Click="btnLuuDV_Click"/>
+                    <Button Grid.Column="1" x:Name="btnUpdateDV" Content="🔄 Cập Nhật" Background="#F39C12" Foreground="White" Padding="12" Margin="5,0,0,0" FontWeight="Bold" BorderThickness="0" Click="btnUpdateDV_Click" IsEnabled="False"/>
+                </Grid>
+                <Button x:Name="btnClear" Content="Làm mới Form" Background="#BDC3C7" Foreground="Black" Padding="6" Margin="0,10,0,0" BorderThickness="0" Cursor="Hand" Click="btnClear_Click"/>
             </StackPanel>
         </Border>
 
         <Grid Grid.Column="1">
             <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
                 <RowDefinition Height="*"/>
                 <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
-            <DataGrid Grid.Row="0" x:Name="dgServices" AutoGenerateColumns="False" IsReadOnly="True" Background="White" RowHeight="35">
+
+            <Grid Grid.Row="0" Margin="0,0,0,15">
+                <TextBox x:Name="txtSearch" Padding="10,8" TextChanged="txtSearch_TextChanged" VerticalContentAlignment="Center" FontSize="14"/>
+                <TextBlock Text="🔍 Nhập tên dịch vụ để tìm kiếm nhanh..." Foreground="#95A5A6" IsHitTestVisible="False" VerticalAlignment="Center" Margin="12,0,0,0" FontStyle="Italic">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Text, ElementName=txtSearch}" Value="">
+                                    <Setter Property="Visibility" Value="Visible"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+            </Grid>
+
+            <DataGrid Grid.Row="1" x:Name="dgServices" AutoGenerateColumns="False" IsReadOnly="True" Background="White" RowHeight="35" SelectionChanged="dgServices_SelectionChanged">
                 <DataGrid.Columns>
                     <DataGridTextColumn Header="Mã" Binding="{Binding Id}" Width="50"/>
                     <DataGridTextColumn Header="Tên Dịch Vụ" Binding="{Binding TenDichVu}" Width="*"/>
                     <DataGridTextColumn Header="Phân Loại" Binding="{Binding LoaiDichVu}" Width="130" FontWeight="SemiBold" Foreground="#2980B9"/>
-                    <DataGridTextColumn Header="Giá Bán" Binding="{Binding GiaTien, StringFormat={}{0:N0} đ}" Width="100"/>
+                    <DataGridTextColumn Header="Giá Bán" Binding="{Binding GiaTien, StringFormat={}{0:N0} đ}" Width="90"/>
+
+                    <DataGridTextColumn Header="Giá Đền Bù" Binding="{Binding GiaDenBu, StringFormat={}{0:N0} đ}" Width="90">
+                        <DataGridTextColumn.ElementStyle>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Foreground" Value="#E67E22"/>
+                                <Setter Property="FontWeight" Value="SemiBold"/>
+                            </Style>
+                        </DataGridTextColumn.ElementStyle>
+                    </DataGridTextColumn>
+
                     <DataGridTextColumn Header="ĐVT" Binding="{Binding DonViTinh}" Width="80"/>
                 </DataGrid.Columns>
             </DataGrid>
-            <Button Grid.Row="1" Content="🗑️ Xóa Dịch Vụ Chọn" Background="#E74C3C" Foreground="White" Padding="10" Margin="0,15,0,0" Width="150" HorizontalAlignment="Right" BorderThickness="0" Click="btnXoaDV_Click"/>
+
+            <Button Grid.Row="2" Content="🗑️ Xóa Dịch Vụ Chọn" Background="#E74C3C" Foreground="White" Padding="10" Margin="0,15,0,0" Width="150" HorizontalAlignment="Right" BorderThickness="0" Click="btnXoaDV_Click"/>
         </Grid>
     </Grid>
 </UserControl>

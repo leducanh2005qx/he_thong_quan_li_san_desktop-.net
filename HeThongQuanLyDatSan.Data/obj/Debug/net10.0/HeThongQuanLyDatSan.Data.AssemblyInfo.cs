@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("HeThongQuanLyDatSan.Data")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+2cea102d9ecae3d81fffa00b2bfb526078e20278")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+1d0ec64adb5ba623aa206ff18fd0d92db7bf3f26")]
 [assembly: System.Reflection.AssemblyProductAttribute("HeThongQuanLyDatSan.Data")]
 [assembly: System.Reflection.AssemblyTitleAttribute("HeThongQuanLyDatSan.Data")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

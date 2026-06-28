@@ -92,7 +92,7 @@ namespace quanlisan.Views {
                 return;
             }
             _contentLoaded = true;
-            System.Uri resourceLocater = new System.Uri("/quanlisan;component/views/viewpitchview.xaml", System.UriKind.Relative);
+            System.Uri resourceLocater = new System.Uri("/quanlisan;V1.0.0.0;component/views/viewpitchview.xaml", System.UriKind.Relative);
             
             #line 1 "..\..\..\..\Views\ViewPitchView.xaml"
             System.Windows.Application.LoadComponent(this, resourceLocater);

@@ -34,7 +34,20 @@
                         <StackPanel>
                             <TextBlock Text="💰 THIẾT LẬP LOẠI SÂN &amp; GIÁ THUÊ" FontWeight="Bold" Foreground="#E67E22" Margin="0,0,0,15"/>
                             <TextBlock Text="Thuộc bộ môn:" Margin="0,0,0,5"/>
-                            <ComboBox x:Name="cboChonMon" Padding="6" Margin="0,0,0,10" DisplayMemberPath="TenBoMon" SelectedValuePath="Id"/>
+
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                                <ComboBox x:Name="cboChonMon" Width="200" Padding="6" DisplayMemberPath="TenBoMon" SelectedValuePath="Id"/>
+                                <Button x:Name="btnXoaMon" 
+                                        Content="❌ Xóa Môn" 
+                                        Width="85" 
+                                        Margin="10,0,0,0" 
+                                        Background="#E74C3C" 
+                                        Foreground="White" 
+                                        FontWeight="Bold" 
+                                        BorderThickness="0" 
+                                        Cursor="Hand" 
+                                        Click="btnXoaMon_Click"/>
+                            </StackPanel>
 
                             <TextBlock Text="Tên phân loại (VD: Sân 7, Sân Đôi):" Margin="0,0,0,5"/>
                             <TextBox x:Name="txtTenLoaiMoi" Padding="8" Margin="0,0,0,10"/>

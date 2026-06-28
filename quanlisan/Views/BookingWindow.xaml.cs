@@ -39,6 +39,41 @@ namespace quanlisan.Views
             }
         }
 
+        // ======================================================================
+        // MỚI THÊM: Hàm chọc xuống SQL lấy giá động (Giữ nguyên cấu trúc cũ, nếu lỗi tự fallback về giá tĩnh)
+        // ======================================================================
+        private decimal LayTienSanGiaDong(DateTime ngayDat, TimeSpan t1, TimeSpan t2, decimal giaGoc)
+        {
+            double tongGio = (t2 - t1).TotalHours;
+            if (tongGio < 0) tongGio += 24;
+            int soBlock = (int)Math.Ceiling(tongGio * 2);
+
+            decimal ketQua = (decimal)tongGio * giaGoc;
+
+            try
+            {
+                using (SqlConnection conn = new SqlConnection(_connectionString))
+                {
+                    using (SqlCommand cmd = new SqlCommand("SELECT dbo.fn_TinhTienSanDong(@NgayDat, @GioBatDau, @SoBlock, @GiaGoc)", conn))
+                    {
+                        cmd.Parameters.AddWithValue("@NgayDat", ngayDat.Date);
+                        cmd.Parameters.AddWithValue("@GioBatDau", t1);
+                        cmd.Parameters.AddWithValue("@SoBlock", soBlock);
+                        cmd.Parameters.AddWithValue("@GiaGoc", giaGoc);
+
+                        conn.Open();
+                        var obj = cmd.ExecuteScalar();
+                        if (obj != null && obj != DBNull.Value)
+                        {
+                            ketQua = Convert.ToDecimal(obj);
+                        }
+                    }
+                }
+            }
+            catch { } // Lỗi mạng thì vẫn trả về giá gốc tính tĩnh, không bị sập phần mềm
+            return ketQua;
+        }
+
         private void TinhToanTongTienRealTime()
         {
             if (txtGioBatDau == null || txtGioKetThuc == null || string.IsNullOrEmpty(txtGioBatDau.Text) || string.IsNullOrEmpty(txtGioKetThuc.Text))
@@ -49,7 +84,7 @@ namespace quanlisan.Views
 
             double tongGio = (t2 - t1).TotalHours;
 
-            // XỬ LÝ CHỐNG ÂM TIỀN KHI CA ĐÁ VẮT QUA NỬA ĐÊM (VD: 22:30 ĐẾN 00:00)
+            // XỬ LÝ CHỐNG ÂM TIỀN KHI CA ĐÁ VẮT QUA NỬA ĐÊM
             if (tongGio < 0)
             {
                 tongGio += 24;
@@ -57,7 +92,8 @@ namespace quanlisan.Views
 
             if (tongGio <= 0) return;
 
-            decimal tienSan = (decimal)tongGio * _giaGocTheoGio;
+            // ĐÃ SỬA CHỖ NÀY: Gọi hàm SQL thay cho phép nhân tĩnh
+            decimal tienSan = LayTienSanGiaDong(_ngayDat, t1, t2, _giaGocTheoGio);
 
             // Tính chiết khấu hợp đồng
             if (cboLoaiLich.SelectedIndex == 1)
@@ -171,7 +207,9 @@ namespace quanlisan.Views
             double tongGio = (t2 - t1).TotalHours;
             if (tongGio < 0) tongGio += 24;
 
-            decimal tienSanMoiCa = (decimal)tongGio * _giaGocTheoGio;
+            // ĐÃ SỬA CHỖ NÀY: Gọi hàm SQL thay cho phép nhân tĩnh khi lưu database
+            decimal tienSanMoiCa = LayTienSanGiaDong(_ngayDat, t1, t2, _giaGocTheoGio);
+
             if (loaiLichStr == "Fixed" && soTuanLap == 4) tienSanMoiCa *= 0.9m;
             if (loaiLichStr == "Fixed" && soTuanLap == 52) tienSanMoiCa *= 0.8m;
             if (loaiLichStr == "Locked") tienSanMoiCa = 0;
